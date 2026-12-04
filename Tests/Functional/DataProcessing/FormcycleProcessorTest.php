@@ -121,6 +121,14 @@ final class FormcycleProcessorTest extends FunctionalTestCase
         self::assertStringContainsString('data-form-id="101"', $processedData['form']['html']);
     }
 
+    public function testPageWithoutSiteSetsUnknownError(): void
+    {
+        $processedData = $this->process(['pid' => 999]);
+
+        self::assertSame('error', $processedData['mode']);
+        self::assertSame('unknown', $processedData['error']['type']);
+    }
+
     public function testInvalidFormIdOfElementSetsNoMode(): void
     {
         $processedData = $this->process(['tx_xmformcycle_form_id' => '1/../plugin']);
