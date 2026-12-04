@@ -13,16 +13,20 @@ final class FormcycleMock
     public const CLIENT_ID = 'mock-client';
 
     /**
+     * @param string $url requested URL without query string
      * @return array{status: int, contentType: string, body: string}
      */
-    public static function respond(string $path, array $query): array
+    public static function respond(string $url, array $query): array
     {
-        if (preg_match('#/plugin$#', $path) && ($query['name'] ?? '') === 'FormListJson') {
+        if (preg_match('#^(.*/)plugin$#', $url, $matches) && ($query['name'] ?? '') === 'FormListJson') {
             $forms = ($query['xfc-rp-client'] ?? '') === self::CLIENT_ID ? self::forms() : [];
+            foreach ($forms as &$form) {
+                $form['url'] = $matches[1] . 'form/provide/' . $form['id'] . '/1';
+            }
             return self::response(200, 'application/json', json_encode($forms, JSON_THROW_ON_ERROR));
         }
 
-        if (preg_match('#/form/provide/(\d+)#', $path, $matches)) {
+        if (preg_match('#/form/provide/(\d+)#', $url, $matches)) {
             $form = self::findForm((int)$matches[1]);
             if ($form === null) {
                 return self::response(404, 'text/html', '');

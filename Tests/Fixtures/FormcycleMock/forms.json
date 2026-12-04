@@ -5,7 +5,6 @@
 		"client_name": "mock-client",
 		"title": "Contact",
 		"thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMTIwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2VkZWRlZCIvPjwvc3ZnPg==",
-		"url": "https://formcycle.example.org/form/provide/101/1",
 		"change_date": 1767225600000,
 		"fc_date": "01.01.2026",
 		"online": true
@@ -16,7 +15,6 @@
 		"client_name": "mock-client",
 		"title": "Newsletter",
 		"thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMTIwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2VkZWRlZCIvPjwvc3ZnPg==",
-		"url": "https://formcycle.example.org/form/provide/102/1",
 		"change_date": 1767225600000,
 		"fc_date": "01.01.2026",
 		"online": true
@@ -27,7 +25,6 @@
 		"client_name": "mock-client",
 		"title": "Application",
 		"thumbnail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMTIwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2VkZWRlZCIvPjwvc3ZnPg==",
-		"url": "https://formcycle.example.org/form/provide/103/1",
 		"change_date": 1767225600000,
 		"fc_date": "01.01.2026",
 		"online": true
