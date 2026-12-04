@@ -72,4 +72,24 @@ final class IntegratedProcessorTest extends FunctionalTestCase
         self::assertArrayNotHasKey('form', $processedData);
         self::assertSame([], self::$formcycleRequests);
     }
+
+    public function testPageWithoutSiteSetsUnknownError(): void
+    {
+        $request = (new ServerRequest('http://localhost/'))
+            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE);
+        $cObj = GeneralUtility::makeInstance(ContentObjectRenderer::class);
+        $cObj->setRequest($request);
+        $cObj->start([
+            'uid' => 1,
+            'pid' => 999,
+            'tx_xmformcycle_form_id' => '101',
+            'tx_xmformcycle_integration_mode' => 1,
+            'tx_xmformcycle_display_mode' => 0,
+        ], 'tt_content');
+
+        $processedData = $this->get(IntegratedProcessor::class)->process($cObj, [], [], []);
+
+        self::assertSame('error', $processedData['mode']);
+        self::assertSame('unknown', $processedData['error']['type']);
+    }
 }
