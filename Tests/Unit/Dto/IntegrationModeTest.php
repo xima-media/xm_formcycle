@@ -17,6 +17,8 @@ class IntegrationModeTest extends UnitTestCase
         self::assertEquals(IntegrationMode::AjaxFormcycle, IntegrationMode::fromDatabase(3));
         self::assertEquals(IntegrationMode::Iframe, IntegrationMode::fromDatabase(4));
         self::assertEquals(IntegrationMode::Default, IntegrationMode::fromDatabase(5));
+        self::assertEquals(IntegrationMode::AjaxTypo3, IntegrationMode::fromDatabase('2'));
+        self::assertEquals(IntegrationMode::Default, IntegrationMode::fromDatabase(null));
     }
 
     public function testFromSiteSettings(): void

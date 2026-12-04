@@ -63,8 +63,7 @@ Then enter your formcycle URL and client ID in the Site Settings module:
 | `formcycle.storagePid`             | Folder with the imported form records (0: load the forms from the server)      |
 | `formcycle.detailPid`              | Page that shows a form selected in a form list                                 |
 
-Without the site set, include the TypoScript yourself (static template "formcycle" or
-`@import 'EXT:xm_formcycle/Configuration/TypoScript/setup.typoscript'`).
+The site set contains the TypoScript of the content element; there is no static TypoScript template.
 
 ## Content element
 
@@ -169,6 +168,11 @@ extension:
   `plugin.tx_xmformcycle.view` constants.
 * **Data processors:** `AjaxProcessor`, `IntegratedProcessor`, `iFrameProcessor` and `AbstractProcessor` are
   replaced by `Xima\XmFormcycle\DataProcessing\FormcycleProcessor` (identifier `formcycle`).
+* **Site set:** the static TypoScript template "Formcycle" and `EXT:xm_formcycle/Configuration/TypoScript/` are
+  removed. Add the site set `xima/xm-formcycle` to your site (and remove the static template from your
+  `sys_template` record) or import `EXT:xm_formcycle/Configuration/Sets/Formcycle/setup.typoscript`.
+* **Database:** run the database compare. Columns that TYPO3 derives from TCA change their type (no data loss).
+* **Upgrade wizard:** the 9.x FlexForm migration wizard is removed; update from 9.x via 10.x.
 * **PHP API:** `FormcycleService` returns `Xima\XmFormcycle\Dto\Form` objects (`$form->title` instead of
   `$form['title']`); `getAvailableFormConfigurationByFormId($id)` becomes `getForm((int)$id)`.
 * **Template copies:** `Formcycle.html` renders by the `mode` variable (`list`, `integrated`, `ajax`, `iframe`,
@@ -176,27 +180,9 @@ extension:
 
 ## Migration from version 9 to 10
 
-If you are upgrading from version 9 to 10 (TYPO3 v12 to v13), you need to perform the following steps:
-
-### 1. Migrate extension configuration
-
-The formcycle URL and client ID moved from the extension configuration to the site settings. Move them from
-`$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['xm_formcycle']` to `config/sites/<identifier>/settings.yaml`:
-
-```yaml
-formcycle:
-  url: 'https://pro.formcloud.de/formcycle/'
-  clientId: '4231'
-```
-
-### 2. Run upgrade wizard
-
-In version 10 of this extension, the FlexForm settings have been moved to regular TCA fields. To migrate your
-existing content elements, run the upgrade wizard in the TYPO3 backend or via CLI:
-
-```bash
-vendor/bin/typo3 upgrade:run xmFormcycle_flexformMigration
-```
+Version 11 no longer contains the 9.x upgrade wizard. Update to the latest 10.x release first and follow its
+[migration guide](https://github.com/xima-media/xm_formcycle/tree/10.x#migration-from-version-9-to-10), then
+update to 11.
 
 ## License
 
