@@ -21,12 +21,12 @@ final class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
         $row = $this->getDatabaseRow($record);
 
         if (!isset($row['tx_xmformcycle_form_id'])) {
-            $content = 'Database field not found, please update database schema';
+            $content = $this->translate('preview.databaseFieldMissing');
             return $this->linkEditContent($content, $record);
         }
 
         if ($row['tx_xmformcycle_display_mode'] == 0 && (!$row['tx_xmformcycle_form_id'] || !is_string($row['tx_xmformcycle_form_id']))) {
-            $content = 'No form selected';
+            $content = $this->translate('preview.noFormSelected');
             return $this->linkEditContent($content, $record);
         }
 
@@ -34,7 +34,7 @@ final class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
             /** @var FormcycleService $formcycleService */
             $formcycleService = GeneralUtility::makeInstance(FormcycleServiceFactory::class)->createFromPageUid((int)$row['pid']);
         } catch (\Exception) {
-            $content = 'Formcycle extension configuration error';
+            $content = $this->translate('preview.configurationError');
             return $this->linkEditContent($content, $record);
         }
 
@@ -45,7 +45,7 @@ final class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
                 $form = null;
             }
             if ($form === null) {
-                $content = 'Configured form ID: ' . htmlspecialchars($row['tx_xmformcycle_form_id']);
+                $content = sprintf($this->translate('preview.formId'), htmlspecialchars((string)$row['tx_xmformcycle_form_id']));
                 return $this->linkEditContent($content, $record);
             }
 
@@ -62,7 +62,7 @@ final class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
             }
 
             if ($forms === []) {
-                $content = 'No forms found for current configuration';
+                $content = $this->translate('preview.noForms');
                 return $this->linkEditContent($content, $record);
             }
 
@@ -80,6 +80,11 @@ final class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
     /**
      * GridColumnItem::getRecord() returns the database row in TYPO3 13 and a record object in TYPO3 14.
      */
+    private function translate(string $key): string
+    {
+        return htmlspecialchars($this->getLanguageService()->sL('LLL:EXT:xm_formcycle/Resources/Private/Language/locallang.xlf:' . $key));
+    }
+
     /**
      * @param array<string, mixed>|RecordInterface $record
      * @return array<string, mixed>

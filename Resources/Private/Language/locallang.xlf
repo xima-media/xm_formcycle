@@ -60,6 +60,21 @@
 			<trans-unit id="defaultGroupNames.0">
 				<source>Ungrouped</source>
 			</trans-unit>
+			<trans-unit id="preview.databaseFieldMissing">
+				<source>Database field not found, please update the database schema</source>
+			</trans-unit>
+			<trans-unit id="preview.noFormSelected">
+				<source>No form selected</source>
+			</trans-unit>
+			<trans-unit id="preview.configurationError">
+				<source>Formcycle configuration error</source>
+			</trans-unit>
+			<trans-unit id="preview.formId">
+				<source>Configured form ID: %s</source>
+			</trans-unit>
+			<trans-unit id="preview.noForms">
+				<source>No forms found for the current configuration</source>
+			</trans-unit>
 			<trans-unit id="filter.placeholder">
 				<source>Filter forms by title</source>
 			</trans-unit>

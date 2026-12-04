@@ -167,7 +167,7 @@ registers the element for the Content-Security-Policy. The data processor `formc
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the local DDEV setup and tests.
 
-## Migration from version 10 to 11
+## Upgrade from 10.x
 
 Version 11 adds TYPO3 14.3 and cleans up the frontend rendering. Check the following if you customized the
 extension:
@@ -188,8 +188,12 @@ extension:
   processors instead of extending them.
 * **Template copies:** `Formcycle.html` renders by the `mode` variable (`list`, `integrated`, `ajax`, `iframe`,
   `error`). Copy the new template and re-apply your changes.
+* **Content-Security-Policy:** the policy is only relaxed on pages with a formcycle element, iFrame elements no
+  longer add `'unsafe-inline'` (see [Content Security Policy](#content-security-policy)).
 
-## Migration from version 9 to 10
+Then run the database compare and flush all caches.
+
+## Upgrade from 9.x
 
 Version 11 no longer contains the 9.x upgrade wizard. Update to the latest 10.x release first and follow its
 [migration guide](https://github.com/xima-media/xm_formcycle/tree/10.x#migration-from-version-9-to-10), then

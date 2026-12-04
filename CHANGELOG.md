@@ -6,19 +6,23 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [11.0.0] - unreleased
+
+TYPO3 13.4 and 14.3. Breaking release: read [Upgrade from 10.x](README.md#upgrade-from-10x) before updating, then
+run the database compare and flush all caches.
+
 ### Breaking
 
-- One TypoScript object renders every formcycle element: `tt_content.formcycle.20.10` (FLUIDTEMPLATE inside an uncached `COA_INT`; `tt_content.formcycle.10` registers the element for the Content-Security-Policy). The objects `tt_content.formcycle.10`–`60` of 10.x (`<n>.1` per integration mode, `60.1` for the list) are gone
+- One content object renders every formcycle element: `tt_content.formcycle.20.10` (FLUIDTEMPLATE inside an uncached `COA_INT`; `tt_content.formcycle.10` registers the element for the Content-Security-Policy). The 10.x objects `tt_content.formcycle.10`–`60` (`<n>.1` per integration mode, `60.1` for the list) are gone. AJAX and iFrame elements are uncached now, like the "Default" mode already was
 - One data processor `Xima\XmFormcycle\DataProcessing\FormcycleProcessor` (identifier `formcycle`) replaces `AbstractProcessor`, `AjaxProcessor`, `IntegratedProcessor` and `iFrameProcessor` (identifiers `formcycle-ajax`, `formcycle-integrated`, `formcycle-iframe`)
-- `IntegrationMode` is an int-backed enum with the database values (`Default` = 0 … `Iframe` = 4); `IntegrationMode::Ajax`, `forDataProcessing()` and `forDatabase()` are removed (use `->value`)
-- `FormcycleService` returns `Xima\XmFormcycle\Dto\Form` objects instead of arrays (`getAvailableForms()`, `loadAvailableFormsFromRemoteServer()`), `getAvailableFormConfigurationByFormId(string)` is replaced by `getForm(int): ?Form`, `getCspUrl()` is removed. `FormcycleService` and `FormcycleServiceFactory` get TYPO3's `RequestFactory` injected
-- Static TypoScript template "Formcycle" and `Configuration/TypoScript/` removed: the site set `xima/xm-formcycle` is the only TypoScript entry point (`Configuration/Sets/Formcycle/setup.typoscript`)
-- Upgrade wizard `xmFormcycle_flexformMigration` (9.x FlexForms → 10.x fields) removed: update from 9.x via 10.x
-- `ext_tables.sql` only defines columns TYPO3 can't derive from TCA; run the database compare (column types of integration mode and jQuery checkboxes change, no data loss)
-- Content-Security-Policy: only pages with a formcycle element get a relaxed frontend policy, depending on the integration mode (iFrame: `frame-src` only; integrated/AJAX: `'unsafe-inline'` as before). `Configuration/ContentSecurityPolicies.php` is removed
-- All PHP classes use `declare(strict_types=1)` and native types. Final now: `FormcycleProcessor`, `FormMiddleware`, `FormcycleSelection`, `FormcyclePreviewRenderer`, `ElementSettings`, `FormcycleConfigurationException`, `FormcycleConnectionException`. `FormcycleServiceFactory::createFromPageUid()` takes an `int` and gets `SiteFinder` injected
-- `FormcycleService::getFormHtml()` throws `FormcycleConnectionException` if the formcycle server fails (it returns an empty string only for unknown forms)
 - `Formcycle.html` switches the rendered markup on the new `mode` variable (`list`, `integrated`, `ajax`, `iframe`, `error`; none if the form can't be determined); copies of the template need the same switch
+- The site set `xima/xm-formcycle` is the only TypoScript entry point (`Configuration/Sets/Formcycle/setup.typoscript`)
+- Content-Security-Policy: only pages with a formcycle element get a relaxed frontend policy, depending on the integration mode (iFrame: `frame-src` only; integrated/AJAX: `'unsafe-inline'` as before)
+- `FormcycleService` returns `Xima\XmFormcycle\Dto\Form` objects instead of arrays (`getAvailableForms()`, `loadAvailableFormsFromRemoteServer()`), `getAvailableFormConfigurationByFormId(string)` is replaced by `getForm(int): ?Form`. `FormcycleService` and `FormcycleServiceFactory` get TYPO3's `RequestFactory` (and the factory `SiteFinder`) injected; `createFromPageUid()` takes an `int`
+- `FormcycleService::getFormHtml()` throws `FormcycleConnectionException` if the formcycle server fails (it returns an empty string only for unknown forms)
+- `IntegrationMode` is an int-backed enum with the database values (`Default` = 0 … `Iframe` = 4); use `->value` instead of `forDatabase()`
+- All PHP classes use `declare(strict_types=1)` and native types. Final now: `FormcycleProcessor`, `FormMiddleware`, `FormcycleSelection`, `FormcyclePreviewRenderer`, `ElementSettings`, `FormcycleConfigurationException`, `FormcycleConnectionException`
+- `ext_tables.sql` only defines columns TYPO3 can't derive from TCA; run the database compare (column types of the integration mode and the jQuery checkboxes change, no data loss)
 
 ### Added
 
@@ -28,12 +32,30 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
-- PHPStan level 8 (was 5), without baseline entries
 - Requests to the formcycle server use TYPO3's HTTP client (proxy and TLS settings of `$GLOBALS['TYPO3_CONF_VARS']['HTTP']` apply) with a 10 second timeout
 - Integrated mode shows a connection error if the formcycle server fails; the AJAX (TYPO3) endpoint answers 404 for unknown forms and 502 if the server fails, so the AJAX failure message appears
 - The backend form selection shows connection errors after reloading and reads imported forms without a loading step
+- Backend preview texts are translated (English, German)
+- PHPStan level 8 (was 5), without baseline entries
+
+### Fixed
+
+- The cached form list of one formcycle client no longer shows up for sites with another URL or client ID
+- Form groups in the backend selection are sorted by name with "Ungrouped" last
+
+### Removed
+
+- Static TypoScript template "Formcycle" and `Configuration/TypoScript/`
+- Upgrade wizard `xmFormcycle_flexformMigration` (9.x FlexForms → 10.x fields): update from 9.x via 10.x
+- `Configuration/ContentSecurityPolicies.php`, `FormcycleService::getCspUrl()`, `IntegrationMode::Ajax`, `IntegrationMode::forDataProcessing()`, `IntegrationMode::forDatabase()`
+
+### Security
+
 - Form titles and thumbnails in the backend preview are escaped
 - iFrame height messages are only accepted from the form iframes themselves (`event.source`), not from any window that knows the iframe URL
+- Only positive integer form ids reach the formcycle server (also in 10.1.1)
+
+## [10.1.1] - 2026-12-04
 
 ### Security
 
@@ -159,7 +181,9 @@ No breaking changes: TypoScript paths, template variables of the single form mod
 
 Older releases are listed on the [GitHub releases page](https://github.com/xima-media/xm_formcycle/releases) and in the [tags](https://github.com/xima-media/xm_formcycle/tags).
 
-[Unreleased]: https://github.com/xima-media/xm_formcycle/compare/10.1.0...HEAD
+[Unreleased]: https://github.com/xima-media/xm_formcycle/compare/11.0.0...HEAD
+[11.0.0]: https://github.com/xima-media/xm_formcycle/compare/10.1.1...11.0.0
+[10.1.1]: https://github.com/xima-media/xm_formcycle/compare/10.1.0...10.1.1
 [10.1.0]: https://github.com/xima-media/xm_formcycle/compare/10.0.3...10.1.0
 [10.0.3]: https://github.com/xima-media/xm_formcycle/compare/10.0.2...10.0.3
 [10.0.2]: https://github.com/xima-media/xm_formcycle/compare/10.0.1...10.0.2

@@ -75,6 +75,21 @@ class FormcycleServiceTest extends FunctionalTestCase
         self::assertStringContainsString('<form class="xfc-mock-form" data-form-id="102" data-lang="de">', $html);
     }
 
+    public function testFormListIsCachedPerClient(): void
+    {
+        $createService = function (string $clientId): FormcycleService {
+            $site = $this->createMock(Site::class);
+            $site->method('getSettings')->willReturn(SiteSettings::create(new Settings([
+                'formcycle.clientId' => $clientId,
+                'formcycle.url' => 'https://formcycle.example.org/formcycle/',
+            ])));
+            return $this->get(FormcycleServiceFactory::class)->createFromSite($site);
+        };
+
+        self::assertCount(3, $createService(FormcycleMock::CLIENT_ID)->getAvailableForms());
+        self::assertSame([], $createService('other-client')->getAvailableForms());
+    }
+
     public function testGetFormReturnsNullForUnknownForm(): void
     {
         self::assertSame('Newsletter', $this->subject->getForm(102)?->title);

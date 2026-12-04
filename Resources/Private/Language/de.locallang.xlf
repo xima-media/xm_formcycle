@@ -78,6 +78,26 @@
 				<source>Ungrouped</source>
 				<target>Nicht gruppiert</target>
 			</trans-unit>
+			<trans-unit id="preview.databaseFieldMissing">
+				<source>Database field not found, please update the database schema</source>
+				<target>Datenbankfeld nicht gefunden, bitte das Datenbankschema aktualisieren</target>
+			</trans-unit>
+			<trans-unit id="preview.noFormSelected">
+				<source>No form selected</source>
+				<target>Kein Formular ausgewählt</target>
+			</trans-unit>
+			<trans-unit id="preview.configurationError">
+				<source>Formcycle configuration error</source>
+				<target>Fehler in der formcycle-Konfiguration</target>
+			</trans-unit>
+			<trans-unit id="preview.formId">
+				<source>Configured form ID: %s</source>
+				<target>Konfigurierte Formular-ID: %s</target>
+			</trans-unit>
+			<trans-unit id="preview.noForms">
+				<source>No forms found for the current configuration</source>
+				<target>Keine Formulare für die aktuelle Konfiguration gefunden</target>
+			</trans-unit>
 			<trans-unit id="filter.placeholder">
 				<source>Filter forms by title</source>
 				<target>Formulare nach Titel filtern</target>
