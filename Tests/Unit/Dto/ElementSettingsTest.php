@@ -2,6 +2,7 @@
 
 namespace Xima\XmFormcycle\Tests\Unit\Dto;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 use Xima\XmFormcycle\Dto\ElementSettings;
@@ -20,5 +21,26 @@ class ElementSettingsTest extends UnitTestCase
         self::assertTrue($settings->loadFormcycleJqueryUi);
         self::assertEquals('', $settings->additionalParameters);
         self::assertEquals(IntegrationMode::Default, $settings->integrationMode);
+    }
+
+    public static function formIdDataProvider(): iterable
+    {
+        yield 'positive integer' => ['101', true];
+        yield 'large integer' => ['123456789', true];
+        yield 'empty' => ['', false];
+        yield 'zero' => ['0', false];
+        yield 'negative' => ['-1', false];
+        yield 'leading zero' => ['0101', false];
+        yield 'letters' => ['abc', false];
+        yield 'path' => ['../101', false];
+        yield 'query string' => ['101?foo=bar', false];
+        yield 'trailing newline' => ["101\n", false];
+        yield 'float' => ['1.5', false];
+    }
+
+    #[DataProvider('formIdDataProvider')]
+    public function testIsValidFormId(string $formId, bool $expected): void
+    {
+        self::assertSame($expected, ElementSettings::isValidFormId($formId));
     }
 }

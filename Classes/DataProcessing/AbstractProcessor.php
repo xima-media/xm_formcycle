@@ -33,8 +33,8 @@ abstract class AbstractProcessor implements DataProcessorInterface
         $pageArguments = $cObj->getRequest()->getAttribute('routing');
         $formId = $pageArguments instanceof PageArguments ? $pageArguments->get('xfc_form') : null;
 
-        if ((int)($cObj->data['tx_xmformcycle_display_mode'] ?? 0) === 1 && !empty($formId)) {
-            $this->settings->formId = (string)$formId;
+        if ((int)($cObj->data['tx_xmformcycle_display_mode'] ?? 0) === 1 && is_string($formId) && ElementSettings::isValidFormId($formId)) {
+            $this->settings->formId = $formId;
         }
 
         $this->formcycleService = $this->formcycleServiceFactory->createFromPageUid($cObj->data['pid']);
@@ -46,6 +46,10 @@ abstract class AbstractProcessor implements DataProcessorInterface
 
         // check if concrete processor should be used
         if ($this->settings->integrationMode->forDataProcessing() !== $this->getIntegrationMode()) {
+            return $processedData;
+        }
+
+        if (!ElementSettings::isValidFormId($this->settings->formId)) {
             return $processedData;
         }
 
