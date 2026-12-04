@@ -154,8 +154,8 @@ plugin.tx_xmformcycle {
 }
 ```
 
-The TypoScript object `tt_content.formcycle` contains one object per integration mode (`10` default, `20`
-integrated, `30` AJAX (TYPO3), `40` AJAX (formcycle), `50` iFrame) and the form list (`60`).
+`tt_content.formcycle.10` renders every formcycle element (uncached). Its data processor `formcycle` assigns `mode`
+(`list`, `integrated`, `ajax`, `iframe` or `error`) and the data for it; the template switches on `mode`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the local DDEV setup and tests.
 
@@ -164,9 +164,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the local DDEV setup and tests.
 Version 11 adds TYPO3 14.3 and cleans up the frontend rendering. Check the following if you customized the
 extension:
 
-* **Template copies:** `Formcycle.html` renders by the `mode` variable (`integrated`, `ajax`, `iframe`, `error`).
-  Copy the new template and re-apply your changes.
-* **PHP class names:** `Xima\XmFormcycle\DataProcessing\iFrameProcessor` is now `IframeProcessor`.
+* **TypoScript:** one object renders all formcycle elements. Move overrides of `tt_content.formcycle.<10–60>.1.*`
+  (e.g. `tt_content.formcycle.20.1.templateRootPaths.10`) to `tt_content.formcycle.10.*`, or better use the
+  `plugin.tx_xmformcycle.view` constants.
+* **Data processors:** `AjaxProcessor`, `IntegratedProcessor`, `iFrameProcessor` and `AbstractProcessor` are
+  replaced by `Xima\XmFormcycle\DataProcessing\FormcycleProcessor` (identifier `formcycle`).
+* **Template copies:** `Formcycle.html` renders by the `mode` variable (`list`, `integrated`, `ajax`, `iframe`,
+  `error`). Copy the new template and re-apply your changes.
 
 ## Migration from version 9 to 10
 

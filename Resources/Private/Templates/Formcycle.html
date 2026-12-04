@@ -1,6 +1,6 @@
 <f:layout name="Default" />
 <f:section name="Main">
-    <f:if condition="{data.tx_xmformcycle_display_mode} == 1 && !{mode}">
+    <f:if condition="{mode} == 'list'">
         <f:then>
             <f:render section="List" arguments="{_all}" />
         </f:then>

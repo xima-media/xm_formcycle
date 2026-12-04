@@ -46,7 +46,7 @@ final class ErrorRenderingTest extends FunctionalTestCase
 
     public function testRendersConfigurationErrorOfSite(): void
     {
-        $html = (string)$this->executeFrontendSubRequest(new InternalRequest('http://localhost/list/102'))->getBody();
+        $html = (string)$this->executeFrontendSubRequest(new InternalRequest('http://localhost/single'))->getBody();
 
         self::assertStringContainsString('<strong>Configuration error</strong>', $html);
         self::assertStringContainsString('formcycle.url&quot; is missing or invalid', $html);

@@ -47,11 +47,11 @@ final class ContentElementRenderingTest extends FunctionalTestCase
         ]);
     }
 
-    public function testIntegrationModeObjectsKeepTheirTypoScriptPaths(): void
+    public function testSingleModeRendersForm(): void
     {
         $html = (string)$this->executeFrontendSubRequest(new InternalRequest('http://localhost/single'))->getBody();
 
-        self::assertStringContainsString('<div class="custom-integrated-template"><form class="xfc-mock-form" data-form-id="101"', $html);
+        self::assertStringContainsString('<form class="xfc-mock-form" data-form-id="101"', $html);
     }
 
     public function testListModeRendersFormsOfStoragePage(): void
