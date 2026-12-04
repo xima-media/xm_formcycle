@@ -4,6 +4,7 @@ namespace Xima\XmFormcycle\Service;
 
 use Doctrine\DBAL\ParameterType;
 use finfo;
+use InvalidArgumentException;
 use JsonException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -169,7 +170,7 @@ final readonly class FormcycleService
 
     public function getIframeUrl(ElementSettings $settings): string
     {
-        $url = sprintf('%s/form/provide/%s', $this->url, $settings->formId);
+        $url = $this->getFormProvideUrl($settings);
 
         $params = $this->getCommonQueryParams($settings);
         $params['xfc-height-changed-evt'] = true;
@@ -226,10 +227,11 @@ final readonly class FormcycleService
     public function getAjaxUrl(ElementSettings $settings): string
     {
         if ($settings->integrationMode === IntegrationMode::AjaxTypo3) {
+            $this->assertValidFormId($settings);
             return '?type=1464705954&formId=' . $settings->formId;
         }
 
-        $url = sprintf('%s/form/provide/%s', $this->url, $settings->formId);
+        $url = $this->getFormProvideUrl($settings);
 
         $params = $this->getCommonQueryParams($settings);
         $params['xfc-rp-form-only'] = true;
@@ -250,10 +252,23 @@ final readonly class FormcycleService
 
     public function getIntegratedFormUrl(ElementSettings $settings): string
     {
-        $url = sprintf('%s/form/provide/%s', $this->url, $settings->formId);
+        $url = $this->getFormProvideUrl($settings);
 
         $params = $this->getCommonQueryParams($settings);
 
         return $url . '?' . http_build_query($params);
+    }
+
+    private function getFormProvideUrl(ElementSettings $settings): string
+    {
+        $this->assertValidFormId($settings);
+        return sprintf('%s/form/provide/%s', $this->url, $settings->formId);
+    }
+
+    private function assertValidFormId(ElementSettings $settings): void
+    {
+        if (!ElementSettings::isValidFormId($settings->formId)) {
+            throw new InvalidArgumentException('Invalid formcycle form id', 1796392000);
+        }
     }
 }

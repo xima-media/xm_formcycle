@@ -28,12 +28,13 @@ class FormMiddleware implements MiddlewareInterface
         }
 
         $params = $request->getQueryParams();
-        if (!isset($params['formId'])) {
+        $formId = $params['formId'] ?? null;
+        if (!is_string($formId) || !ElementSettings::isValidFormId($formId)) {
             return $this->responseFactory->createResponse(400);
         }
 
         $settings = new ElementSettings();
-        $settings->formId = $params['formId'];
+        $settings->formId = $formId;
 
         $site = $request->getAttribute('site');
         $html = $this->formcycleServiceFactory->createFromSite($site)->getFormHtml($settings);
