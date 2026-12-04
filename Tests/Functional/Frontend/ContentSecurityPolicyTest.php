@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xima\XmFormcycle\Tests\Functional\Frontend;
+
+use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
+use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
+use Xima\XmFormcycle\Tests\Functional\FormcycleMockTrait;
+
+final class ContentSecurityPolicyTest extends FunctionalTestCase
+{
+    use FormcycleMockTrait;
+
+    protected array $coreExtensionsToLoad = [
+        'fluid_styled_content',
+    ];
+
+    protected array $testExtensionsToLoad = [
+        'typo3conf/ext/xm_formcycle/Tests/Functional/Fixtures/Extensions/csp_fixture',
+        'typo3conf/ext/xm_formcycle',
+    ];
+
+    protected array $configurationToUseInTestInstance = [
+        'HTTP' => ['handler' => ['formcycleMock' => [self::class, 'formcycleMockMiddleware']]],
+        'SYS' => ['features' => ['security.frontend.enforceContentSecurityPolicy' => true]],
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/content.csv');
+        $this->writeSiteConfiguration();
+        $this->setUpFrontendRootPage(1, [
+            'constants' => [
+                'EXT:fluid_styled_content/Configuration/TypoScript/constants.typoscript',
+                'EXT:xm_formcycle/Configuration/TypoScript/constants.typoscript',
+            ],
+            'setup' => [
+                'EXT:fluid_styled_content/Configuration/TypoScript/setup.typoscript',
+                'EXT:xm_formcycle/Configuration/TypoScript/setup.typoscript',
+                'EXT:xm_formcycle/Tests/Functional/Frontend/Fixtures/page.typoscript',
+            ],
+        ]);
+    }
+
+    public function testPolicyOfOtherExtensionsIsExtended(): void
+    {
+        $response = $this->executeFrontendSubRequest(new InternalRequest('http://localhost/single'));
+        $directives = $this->parsePolicy($response->getHeaderLine('Content-Security-Policy'));
+
+        self::assertContains('https://scripts.example.org', $directives['script-src'] ?? []);
+        self::assertContains("'unsafe-inline'", $directives['script-src'] ?? []);
+        self::assertContains('https://styles.example.org', $directives['style-src-elem'] ?? []);
+        self::assertContains("'unsafe-inline'", $directives['style-src-elem'] ?? []);
+        self::assertContains('https://formcycle.example.org/formcycle/', $directives['style-src-elem'] ?? []);
+    }
+
+    public function testNonceDoesNotDisableUnsafeInline(): void
+    {
+        $response = $this->executeFrontendSubRequest(new InternalRequest('http://localhost/single'));
+        $directives = $this->parsePolicy($response->getHeaderLine('Content-Security-Policy'));
+
+        self::assertNotEmpty($directives['script-src'] ?? []);
+        foreach (['script-src', 'style-src-elem'] as $directive) {
+            foreach ($directives[$directive] ?? [] as $source) {
+                self::assertStringStartsNotWith("'nonce-", $source, $directive . ' must not contain a nonce, browsers ignore unsafe-inline then');
+            }
+        }
+    }
+
+    /**
+     * @return array<string, string[]>
+     */
+    private function parsePolicy(string $header): array
+    {
+        $directives = [];
+        foreach (array_filter(array_map(trim(...), explode(';', $header))) as $directive) {
+            $parts = explode(' ', $directive);
+            $directives[array_shift($parts)] = $parts;
+        }
+        return $directives;
+    }
+}

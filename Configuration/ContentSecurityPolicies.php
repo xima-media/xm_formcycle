@@ -11,21 +11,33 @@ use TYPO3\CMS\Core\Security\ContentSecurityPolicy\SourceKeyword;
 use TYPO3\CMS\Core\Security\ContentSecurityPolicy\SourceScheme;
 use TYPO3\CMS\Core\Type\Map;
 
+// formcycle forms bring inline scripts and styles. Browsers ignore 'unsafe-inline' as soon as a nonce is present,
+// so the nonce is removed from these directives, while sources of other extensions are kept.
 return Map::fromEntries([
     Scope::frontend(),
 
     new MutationCollection(
         new Mutation(
-            MutationMode::Set,
+            MutationMode::Extend,
             Directive::ScriptSrc,
             SourceKeyword::self,
             SourceKeyword::unsafeInline
         ),
         new Mutation(
-            MutationMode::Set,
+            MutationMode::Reduce,
+            Directive::ScriptSrc,
+            SourceKeyword::nonceProxy
+        ),
+        new Mutation(
+            MutationMode::Extend,
             Directive::StyleSrcElem,
             SourceKeyword::self,
             SourceKeyword::unsafeInline
+        ),
+        new Mutation(
+            MutationMode::Reduce,
+            Directive::StyleSrcElem,
+            SourceKeyword::nonceProxy
         ),
         new Mutation(
             MutationMode::Extend,

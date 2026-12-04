@@ -24,6 +24,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- Content Security Policy: `script-src` and `style-src-elem` are extended instead of replaced, so sources of other extensions are kept. The nonce is still removed from both directives, as 'unsafe-inline' has no effect next to it
 - JavaScript error (`settingsButton is not defined`) on the reload button of the form selection
 - Missing `Form.svg` icon of the form record
 - Form import skips sites without formcycle configuration
