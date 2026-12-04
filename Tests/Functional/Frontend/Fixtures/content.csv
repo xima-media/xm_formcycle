@@ -1,0 +1,14 @@
+"pages"
+,"uid","pid","title","slug","doktype"
+,1,0,"Root","/",1
+,2,1,"Forms","/forms",254
+,3,1,"Single","/single",1
+,4,1,"List","/list",1
+"tt_content"
+,"uid","pid","CType","colPos","tx_xmformcycle_display_mode","tx_xmformcycle_integration_mode","tx_xmformcycle_form_id"
+,1,3,"formcycle",0,0,1,"101"
+,2,4,"formcycle",0,1,0,""
+"tx_xmformcycle_domain_model_form"
+,"uid","pid","id","form_id","title","url"
+,1,2,101,1101,"Contact","https://formcycle.example.org/form/provide/101/1"
+,2,2,102,1102,"Newsletter","https://formcycle.example.org/form/provide/102/1"

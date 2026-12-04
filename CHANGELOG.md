@@ -9,7 +9,8 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - Form records (`tx_xmformcycle_domain_model_form`) with categories, filled by an import command from the formcycle server. Run the database compare after updating
-- List display mode with links to a detail page, configured by the site settings `formcycle.detailPid` and `formcycle.storagePid`
+- List display mode with links to a detail page, configured by the site settings `formcycle.detailPid` and `formcycle.storagePid`. Its TypoScript lives in `tt_content.formcycle.60`; `10`–`50` keep their 10.0 meaning (one object per integration mode)
+- Integrated mode shows "The requested form could not be found" if the form can't be loaded
 - Forms in the link wizard, a link handler and a route enhancer for form detail links
 - Playwright acceptance tests, static code analysis (Rector, PHP-CS-Fixer, PHPStan, EditorConfig, TypoScript, YAML and XLIFF linters), coverage upload and a DDEV demo with an admin and an editor user
 - Mock formcycle server for the DDEV demo, functional and acceptance tests (all integration modes, form import)
@@ -23,7 +24,6 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
-- "The requested form could not be found" no longer shows next to AJAX and iFrame forms
 - Missing `Form.svg` icon of the form record
 - Form import skips sites without formcycle configuration
 - Form list respects the configured storage page

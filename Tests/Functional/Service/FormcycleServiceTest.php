@@ -22,12 +22,15 @@ class FormcycleServiceTest extends FunctionalTestCase
         'typo3conf/ext/xm_formcycle',
     ];
 
+    protected array $configurationToUseInTestInstance = [
+        'HTTP' => ['handler' => ['formcycleMock' => [self::class, 'formcycleMockMiddleware']]],
+    ];
+
     private FormcycleService $subject;
 
     public function setUp(): void
     {
         parent::setUp();
-        $this->mockFormcycleServer();
 
         $cache = $this->createMock(FrontendInterface::class);
 
