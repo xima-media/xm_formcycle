@@ -1,11 +1,11 @@
 <f:layout name="Default" />
 <f:section name="Main">
-    <f:if condition="{mode}">
+    <f:if condition="{data.tx_xmformcycle_display_mode} == 1 && !{mode}">
         <f:then>
-            <f:render section="Show" arguments="{_all}" />
+            <f:render section="List" arguments="{_all}" />
         </f:then>
         <f:else>
-            <f:render section="List" arguments="{_all}" />
+            <f:render section="Show" arguments="{_all}" />
         </f:else>
     </f:if>
 </f:section>
@@ -74,18 +74,13 @@
             <f:case value="error">
                 <div class="xm-formcycle-error" role="alert">
                     <strong>{f:translate(key: 'error.{error.type}.title', extensionName: 'XmFormcycle')}</strong>
-                    <f:if condition="{error.type} == 'unknown'">
-                        <f:then>
-                            {f:translate(key: 'error.unknown.message', extensionName: 'XmFormcycle', arguments: '{0: error.code}')}
-                        </f:then>
-                        <f:else>
-                            {f:translate(key: 'error.{error.code}.message', extensionName: 'XmFormcycle')}
-                        </f:else>
-                    </f:if>
+                    <f:variable name="unknownMessage">{f:translate(key: 'error.unknown.message', extensionName: 'XmFormcycle', arguments: {0: error.code})}</f:variable>
+                    {f:translate(key: 'error.{error.code}.message', extensionName: 'XmFormcycle', default: unknownMessage)}
                 </div>
             </f:case>
+            <f:defaultCase>
+                {f:translate(key: 'error.notFound.message', extensionName:'XmFormcycle')}
+            </f:defaultCase>
         </f:switch>
     </div>
 </f:section>
-
-</html>

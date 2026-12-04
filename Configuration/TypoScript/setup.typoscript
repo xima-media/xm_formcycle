@@ -12,8 +12,11 @@ lib.formcycleElement {
 tt_content.formcycle = COA
 tt_content.formcycle {
 
-  10 = COA
+  # 10–50: one object per integration mode, rendered in single form mode or for the form selected in list mode
+  10 = COA_INT
   10.stdWrap.if {
+    equals = 0
+    value.data = field:tx_xmformcycle_integration_mode
     isTrue.cObject = COA
     isTrue.cObject {
       10 = TEXT
@@ -29,76 +32,68 @@ tt_content.formcycle {
       20.data = GP:xfc_form
     }
   }
-  10 {
-    10 = COA_INT
-    10.stdWrap.if.equals = 0
-    10.stdWrap.if.value.data = field:tx_xmformcycle_integration_mode
-    10.1 =< lib.formcycleElement
-    10.1.dataProcessing {
-      1709129505 = Xima\XmFormcycle\DataProcessing\AjaxProcessor
-      1709129509 = Xima\XmFormcycle\DataProcessing\IframeProcessor
-      1709129512 = Xima\XmFormcycle\DataProcessing\IntegratedProcessor
-    }
-
-    20 = COA_INT
-    20.stdWrap.if.equals = 1
-    20.stdWrap.if.value.data = field:tx_xmformcycle_integration_mode
-    20.1 =< lib.formcycleElement
-    20.1.dataProcessing {
-      1709129512 = Xima\XmFormcycle\DataProcessing\IntegratedProcessor
-    }
-
-    30 = COA
-    30.stdWrap.if.equals = 2
-    30.stdWrap.if.value.data = field:tx_xmformcycle_integration_mode
-    30.1 =< lib.formcycleElement
-    30.1.dataProcessing {
-      1709129505 = Xima\XmFormcycle\DataProcessing\AjaxProcessor
-    }
-
-    40 = COA
-    40.stdWrap.if.equals = 3
-    40.stdWrap.if.value.data = field:tx_xmformcycle_integration_mode
-    40.1 =< lib.formcycleElement
-    40.1.dataProcessing {
-      1709129505 = Xima\XmFormcycle\DataProcessing\AjaxProcessor
-    }
-
-    50 = COA
-    50.stdWrap.if.equals = 4
-    50.stdWrap.if.value.data = field:tx_xmformcycle_integration_mode
-    50.1 =< lib.formcycleElement
-    50.1.dataProcessing {
-      1709129509 = Xima\XmFormcycle\DataProcessing\IframeProcessor
-    }
+  10.1 =< lib.formcycleElement
+  10.1.dataProcessing {
+    1709129505 = Xima\XmFormcycle\DataProcessing\AjaxProcessor
+    1709129509 = Xima\XmFormcycle\DataProcessing\IframeProcessor
+    1709129512 = Xima\XmFormcycle\DataProcessing\IntegratedProcessor
   }
 
-
-  20 = COA
+  20 = COA_INT
   20.stdWrap.if.equals = 1
-  20.stdWrap.if.value.data = field:tx_xmformcycle_display_mode
-  20 {
-    10 = COA
-    10.stdWrap.if {
-      isFalse.cObject = COA
-      isFalse.cObject {
-        20 = TEXT
-        20.data = GP:xfc_form
-      }
+  20.stdWrap.if.value.data = field:tx_xmformcycle_integration_mode
+  20.stdWrap.if.isTrue.cObject < tt_content.formcycle.10.stdWrap.if.isTrue.cObject
+  20.1 =< lib.formcycleElement
+  20.1.dataProcessing {
+    1709129512 = Xima\XmFormcycle\DataProcessing\IntegratedProcessor
+  }
+
+  30 = COA
+  30.stdWrap.if.equals = 2
+  30.stdWrap.if.value.data = field:tx_xmformcycle_integration_mode
+  30.stdWrap.if.isTrue.cObject < tt_content.formcycle.10.stdWrap.if.isTrue.cObject
+  30.1 =< lib.formcycleElement
+  30.1.dataProcessing {
+    1709129505 = Xima\XmFormcycle\DataProcessing\AjaxProcessor
+  }
+
+  40 = COA
+  40.stdWrap.if.equals = 3
+  40.stdWrap.if.value.data = field:tx_xmformcycle_integration_mode
+  40.stdWrap.if.isTrue.cObject < tt_content.formcycle.10.stdWrap.if.isTrue.cObject
+  40.1 =< lib.formcycleElement
+  40.1.dataProcessing {
+    1709129505 = Xima\XmFormcycle\DataProcessing\AjaxProcessor
+  }
+
+  50 = COA
+  50.stdWrap.if.equals = 4
+  50.stdWrap.if.value.data = field:tx_xmformcycle_integration_mode
+  50.stdWrap.if.isTrue.cObject < tt_content.formcycle.10.stdWrap.if.isTrue.cObject
+  50.1 =< lib.formcycleElement
+  50.1.dataProcessing {
+    1709129509 = Xima\XmFormcycle\DataProcessing\IframeProcessor
+  }
+
+  # 60: list of the imported forms, as long as no form is selected
+  60 = COA
+  60.stdWrap.if {
+    equals = 1
+    value.data = field:tx_xmformcycle_display_mode
+    isFalse.data = GP:xfc_form
+  }
+  60.1 =< lib.formcycleElement
+  60.1.dataProcessing {
+    1781791186 = database-query
+    1781791186 {
+      as = forms
+      table = tx_xmformcycle_domain_model_form
+      dataProcessing.10 = record-transformation
+      pidInList = {$formcycle.storagePid}
     }
-    10.1 =< lib.formcycleElement
-    10.1.dataProcessing {
-      1781791186 = database-query
-      1781791186 {
-        as = forms
-        table = tx_xmformcycle_domain_model_form
-        dataProcessing.10 = record-transformation
-        pidInList = {$formcycle.storagePid}
-      }
-      1781861931 = site
-      1781861931 {
-        as = site
-      }
+    1781861931 = site
+    1781861931 {
+      as = site
     }
   }
 }
@@ -108,10 +103,10 @@ formcycle_ajax.typeNum = 1464705954
 
 // handle record links
 config.recordLinks.formcycleForm {
-    forceLink = 0
-    typolink {
-        parameter = {$formcycle.detailPid}
-        additionalParams.data = field:id
-        additionalParams.wrap = &xfc_form=|
-    }
+  forceLink = 0
+  typolink {
+    parameter = {$formcycle.detailPid}
+    additionalParams.data = field:id
+    additionalParams.wrap = &xfc_form=|
+  }
 }

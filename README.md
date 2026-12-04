@@ -6,7 +6,7 @@
 
 [![Latest version](https://typo3-badges.dev/badge/xm_formcycle/version/shields.svg)](https://extensions.typo3.org/extension/xm_formcycle)
 [![Supported TYPO3 versions](https://typo3-badges.dev/badge/xm_formcycle/typo3/shields.svg)](https://extensions.typo3.org/extension/xm_formcycle)
-[![Total downloads](https://typo3-badges.dev/badge/xm_formcycle/downloads/shields.svg)](https://packagist.org/packages/xima-media/xm_formcycle/stats)
+[![Total downloads](https://typo3-badges.dev/badge/xm_formcycle/downloads/shields.svg)](https://packagist.org/packages/xima/xima-typo3-formcycle/stats)
 [![TYPO3 extension](https://typo3-badges.dev/badge/xm_formcycle/extension/shields.svg)](https://extensions.typo3.org/extension/xm_formcycle)
 [![Tests](https://github.com/xima-media/xm_formcycle/actions/workflows/tests.yml/badge.svg)](https://github.com/xima-media/xm_formcycle/actions/workflows/tests.yml)
 [![codecov](https://codecov.io/gh/xima-media/xm_formcycle/graph/badge.svg?token=VUMQ5EUG02)](https://codecov.io/gh/xima-media/xm_formcycle)
@@ -20,7 +20,13 @@ them into your TYPO3 site.
 ## Requirements
 
 * formcycle version 8 + installed plugin `Formularliste`
-* PHP 8.1+
+* TYPO3 13.4 or 14.3, PHP 8.2–8.4
+
+| Extension | TYPO3       | PHP     | Branch                                                      |
+|-----------|-------------|---------|-------------------------------------------------------------|
+| 11.x      | 13.4, 14.3  | 8.2–8.4 | [`master`](https://github.com/xima-media/xm_formcycle)      |
+| 10.x      | 13.4        | 8.2–8.4 | [`10.x`](https://github.com/xima-media/xm_formcycle/tree/10.x) |
+| 9.x       | 11.5, 12.4  | 8.1+    | [`v12`](https://github.com/xima-media/xm_formcycle/tree/v12)  |
 
 ## Installation
 
@@ -37,62 +43,78 @@ composer require xima/xima-typo3-formcycle
 Download the zip file from
 [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/xm_formcycle).
 
-## Configuration in TYPO3 v13
+## Configuration
 
-The configuration of formcycle has been moved to
-the [Site Sets](https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/ApiOverview/SiteHandling/SiteSets.html). Just add the Formcycle
-Site Set to your Site Configuration:
+The formcycle connection is configured per site via
+[site sets](https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/ApiOverview/SiteHandling/SiteSets.html).
+Add the Formcycle site set to your site configuration:
 
 ![Site set](./Documentation/Images/site_set.png)
 
-After that, you can enter your Formcycle credentials via the Site Settings module:
+Then enter your formcycle URL and client ID in the Site Settings module:
 
 ![Site settings](./Documentation/Images/site_settings.png)
 
-### Form import
+| Site setting                       | Description                                                                    |
+|------------------------------------|--------------------------------------------------------------------------------|
+| `formcycle.url`                    | URL of the formcycle server                                                    |
+| `formcycle.clientId`               | formcycle client ID                                                            |
+| `formcycle.defaultIntegrationMode` | Integration mode of content elements set to "Default"                          |
+| `formcycle.storagePid`             | Folder with the imported form records (0: load the forms from the server)      |
+| `formcycle.detailPid`              | Page that shows a form selected in a form list                                 |
 
-By default the extension fetches the list of available forms from the formcycle
-server on every request (cached). Alternatively you can import the forms into the
-TYPO3 database once and serve them locally — this avoids remote calls during
-frontend rendering and enables the form list/detail display mode and the link
-wizard.
+Without the site set, include the TypoScript yourself (static template "formcycle" or
+`@import 'EXT:xm_formcycle/Configuration/TypoScript/setup.typoscript'`).
 
-**1. Define a storage folder**
+## Content element
 
-Create a sysfolder that will hold the imported form records and set its page id as
-the `formcycle.storagePid` site setting (Site Settings module, *Formcycle*
-category). As soon as a storage PID is configured, forms are read from the local
-database instead of the remote server.
+Add the content element "formcycle" and pick a form in the *Formcycle* tab.
 
-Optionally set `formcycle.detailPid` to the page that contains the form detail
-plugin, so list entries can link to their detail view.
+**Integration modes**
 
-**2. Run the import**
+* Integrated: TYPO3 fetches the form HTML and renders it into the page
+* AJAX (TYPO3): the browser loads the form through TYPO3 after the page has loaded
+* AJAX (formcycle): the browser loads the form directly from the formcycle server
+* iFrame: the form is shown in an iframe
 
-Import the forms for all configured sites via the CLI command:
+**Display modes**
 
-```bash
-typo3 formcycle:import-forms
-```
+* Single form: shows the selected form
+* Form list: lists all imported forms (see below) with their categories. A link opens the form either on the
+  `formcycle.detailPid` page (which needs a formcycle element in list mode as well) or directly on the formcycle
+  server.
 
-The command creates new form records, updates changed ones and removes forms that
-no longer exist on the formcycle server. Schedule it (e.g. via cron or the
-scheduler) to keep the local data in sync.
+## Form import
 
-### Route Enhancer
+By default the extension fetches the list of available forms from the formcycle server (cached). Alternatively,
+import the forms into TYPO3 records. This avoids remote calls in the backend and is required for the form list,
+categories and form links.
 
-The route enhancer provides SEO-friendly URLs for the form detail view
-(`/{form_id}`). In v14 it is loaded automatically via the site set. In v13 you
-need to import the route enhancer configuration into your site configuration
-manually:
+1. Create a folder for the form records and set its page id as `formcycle.storagePid`. As soon as it is set,
+    the backend reads forms from this folder instead of the remote server.
+2. Import the forms of all sites with the site set. When updating from 10.0, run the database compare first, as
+    the form table is new in 10.1.
+
+    ```bash
+    vendor/bin/typo3 formcycle:import-forms
+    ```
+
+    The command creates new form records, updates changed ones and removes forms that no longer exist on the
+    formcycle server. Schedule it (cron or scheduler) to keep the records in sync.
+3. Assign system categories to the form records in the List module; the form list shows them.
+
+### Form links
+
+Editors can link to imported forms in the link wizard ("Formcycle Form" tab). The link points to
+`formcycle.detailPid` with the form id. For readable URLs, import the route enhancer into your site configuration:
 
 ```yaml
 imports:
     - { resource: 'EXT:xm_formcycle/Configuration/Sets/Formcycle/route-enhancers.yaml' }
 ```
 
-### Link wizard page restriction
-To restrict the page tree in the link wizard to only show pages with formcycle form records, you can set it in you page TSconfig of your sitepackage:
+To limit the page tree of the link wizard to the storage folder, use page TSconfig:
+
 ```
 // all configuration options are optional
 TCEMAIN.linkHandler.formcycleForm {
@@ -104,36 +126,23 @@ TCEMAIN.linkHandler.formcycleForm {
 }
 ```
 
-## Configuration in TYPO3 v11 & v12
+## Content Security Policy
 
-After installation, enter your login data via extension configuration and include the TypoScript template for the
-frontend rendering.
+The extension allows the formcycle URL in the frontend policy and adds `'unsafe-inline'` to `script-src` and
+`style-src-elem`, because formcycle forms bring inline scripts and styles. Browsers ignore `'unsafe-inline'` next to
+a nonce or `'strict-dynamic'`, so these are removed from the two directives. Sources of other extensions are kept;
+hash sources added by other extensions also disable `'unsafe-inline'`.
 
-### 1. Extension configuration
+## Headless
 
-Set your formcycle credentials in the extension configuration via TYPO3 backend or in your `config/system/settings.php`:
-
-```php
-'EXTENSIONS' => [
-    'xm_formcycle' => [
-        'formcycleUrl' => 'https://pro.formcloud.de/formcycle/',
-        'formcycleClientId' => '4231',
-    ],
-]
-```
-
-### 2. TypoScript include
-
-Include the static TypoScript template "formcycle" or directly import it in your sitepackage:
-
-```typo3_typoscript
-@import 'EXT:xm_formcycle/Configuration/TypoScript/setup.typoscript'
-```
+Headless setups can use the form selection and form links, but not the form output: formcycle forms only work
+with formcycle's own HTML and JavaScript (mostly jQuery and jQuery UI). The frontend client would have to load and
+execute them itself, like the AJAX (formcycle) mode does.
 
 ## Developer
 
-If you want to modify the [fluid template](Resources/Private/Templates/Formcycle.html), add template paths via
-TypoScript constants:
+To modify the [Fluid template](Resources/Private/Templates/Formcycle.html), add template paths via TypoScript
+constants and copy `Formcycle.html` to your templates directory:
 
 ```typo3_typoscript
 plugin.tx_xmformcycle {
@@ -145,24 +154,33 @@ plugin.tx_xmformcycle {
 }
 ```
 
-Copy and modify the `Formcycle.html` to the Templates directory.
+The TypoScript object `tt_content.formcycle` contains one object per integration mode (`10` default, `20`
+integrated, `30` AJAX (TYPO3), `40` AJAX (formcycle), `50` iFrame) and the form list (`60`).
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the local DDEV setup and tests.
 
 ## Migration from version 9 to 10
 
 If you are upgrading from version 9 to 10 (TYPO3 v12 to v13), you need to perform the following steps:
 
-### 1. Migrate Extension configuration
+### 1. Migrate extension configuration
 
-The extension configuration of the formcycle URL and formcycle client ID have been moved to the TYPO3 system settings. You need to manually
-migrate the settings from `$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['xm_formcycle']` to the `config/settings/<identifier>/settings.yaml`.
+The formcycle URL and client ID moved from the extension configuration to the site settings. Move them from
+`$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['xm_formcycle']` to `config/sites/<identifier>/settings.yaml`:
 
-### 2. Run Upgrade wizard
+```yaml
+formcycle:
+  url: 'https://pro.formcloud.de/formcycle/'
+  clientId: '4231'
+```
 
-In version 10 of this extension, the flexform settings have been moved to regular TCA fields. To migrate your existing content elements, run
-the Upgrade Wizard in the TYPO3 backend or via CLI:
+### 2. Run upgrade wizard
+
+In version 10 of this extension, the FlexForm settings have been moved to regular TCA fields. To migrate your
+existing content elements, run the upgrade wizard in the TYPO3 backend or via CLI:
 
 ```bash
-typo3 upgrade:run xmFormcycle_flexformMigrationddev
+vendor/bin/typo3 upgrade:run xmFormcycle_flexformMigration
 ```
 
 ## License

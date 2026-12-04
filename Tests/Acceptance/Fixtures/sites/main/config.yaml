@@ -1,5 +1,6 @@
 base: /
 dependencies:
+  - bootstrap-package/full
   - xima/xm-formcycle
 languages:
   -
@@ -11,6 +12,6 @@ languages:
     websiteTitle: ''
     navigationTitle: ''
     flag: global
-    languageId: 4
+    languageId: 0
 rootPageId: 1
 websiteTitle: ''

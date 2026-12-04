@@ -66,7 +66,5 @@ export default class FormcycleSelectionElement {
         this.loadForms(TYPO3.settings.ajaxUrls.xm_formcycle_form_reload)
       })
     }
-
-
   }
 }

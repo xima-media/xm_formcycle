@@ -4,6 +4,7 @@ namespace Xima\XmFormcycle\Preview;
 
 use TYPO3\CMS\Backend\Preview\StandardContentPreviewRenderer;
 use TYPO3\CMS\Backend\View\BackendLayout\Grid\GridColumnItem;
+use TYPO3\CMS\Core\Domain\RecordInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use Xima\XmFormcycle\Service\FormcycleService;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
@@ -13,16 +14,17 @@ class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
     public function renderPageModulePreviewContent(GridColumnItem $item): string
     {
         $content = '';
-        $row = $item->getRecord();
+        $record = $item->getRecord();
+        $row = $this->getDatabaseRow($record);
 
         if (!isset($row['tx_xmformcycle_form_id'])) {
             $content = 'Database field not found, please update database schema';
-            return $this->linkEditContent($content, $row);
+            return $this->linkEditContent($content, $record);
         }
 
         if ($row['tx_xmformcycle_display_mode'] == 0 && (!$row['tx_xmformcycle_form_id'] || !is_string($row['tx_xmformcycle_form_id']))) {
             $content = 'No form selected';
-            return $this->linkEditContent($content, $row);
+            return $this->linkEditContent($content, $record);
         }
 
         try {
@@ -30,7 +32,7 @@ class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
             $formcycleService = GeneralUtility::makeInstance(FormcycleServiceFactory::class)->createFromPageUid($row['pid']);
         } catch (\Exception) {
             $content = 'Formcycle extension configuration error';
-            return $this->linkEditContent($content, $row);
+            return $this->linkEditContent($content, $record);
         }
 
         if ($row['tx_xmformcycle_display_mode'] == 0) {
@@ -41,7 +43,7 @@ class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
             }
             if (empty($formConfiguration)) {
                 $content = 'Configured form ID: ' . $row['tx_xmformcycle_form_id'];
-                return $this->linkEditContent($content, $row);
+                return $this->linkEditContent($content, $record);
             }
 
             if ($formConfiguration['thumbnail'] ?? false) {
@@ -60,15 +62,28 @@ class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
 
             if (empty($formConfigurations)) {
                 $content = 'No forms found for current configuration';
-                return $this->linkEditContent($content, $row);
+                return $this->linkEditContent($content, $record);
             }
 
-            for ($i = 0, $max = 5; $i < $max; $i++) {
-                $content .= '<ul><li>' . $formConfigurations[$i]['title'] . '</li></ul>';
+            foreach (array_slice($formConfigurations, 0, 5) as $formConfiguration) {
+                $content .= '<ul><li>' . $formConfiguration['title'] . '</li></ul>';
             }
-            $content .= '<ul><li>...</li></ul>';
+            if (count($formConfigurations) > 5) {
+                $content .= '<ul><li>...</li></ul>';
+            }
         }
 
-        return $this->linkEditContent($content, $row);
+        return $this->linkEditContent($content, $record);
+    }
+
+    /**
+     * GridColumnItem::getRecord() returns the database row in TYPO3 13 and a record object in TYPO3 14.
+     */
+    private function getDatabaseRow(array|RecordInterface $record): array
+    {
+        if ($record instanceof RecordInterface) {
+            return $record->getRawRecord()?->toArray() ?? [];
+        }
+        return $record;
     }
 }

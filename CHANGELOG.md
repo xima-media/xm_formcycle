@@ -1,0 +1,152 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- TYPO3 14.3 support (TYPO3 13.4 stays supported)
+
+### Security
+
+- Only positive integer form ids reach the formcycle server: the AJAX endpoint (`type=1464705954`) answers any other `formId` with HTTP 400, the `xfc_form` argument is ignored if invalid, and content elements with an invalid form id show the "form not found" message
+
+## [10.1.0] - 2026-12-04
+
+No breaking changes: TypoScript paths, template variables of the single form mode, PHP classes and TCA fields of
+10.0 keep working. New database table, so run the database compare after updating.
+
+### Added
+
+- Form records (`tx_xmformcycle_domain_model_form`) with categories, filled by an import command from the formcycle server. Run the database compare after updating
+- List display mode with links to a detail page, configured by the site settings `formcycle.detailPid` and `formcycle.storagePid`. Its TypoScript lives in `tt_content.formcycle.60`; `10`–`50` keep their 10.0 meaning (one object per integration mode)
+- Integrated mode shows "The requested form could not be found" if the form can't be loaded
+- Forms in the link wizard, a link handler and a route enhancer for form detail links
+- Playwright acceptance tests, static code analysis (Rector, PHP-CS-Fixer, PHPStan, EditorConfig, TypoScript, YAML and XLIFF linters), coverage upload and a DDEV demo with an admin and an editor user
+- Mock formcycle server for the DDEV demo, functional and acceptance tests (all integration modes, form import)
+
+### Changed
+
+- TYPO3 13.4 is required (`ext_emconf.php` previously allowed 13.0–13.5)
+- Better error handling in the backend preview; it no longer relies on an existing cache entry
+- `FormcycleService` and `FormcycleServiceFactory` get the `ConnectionPool` injected
+- Security contact points to the TYPO3 Security Team
+- README describes the 10.x configuration, form import, form links, CSP handling and the headless limitation; the TYPO3 v11/v12 section is replaced by a version table
+
+### Fixed
+
+- Content Security Policy: `script-src` and `style-src-elem` are extended instead of replaced, so sources of other extensions are kept. A nonce (and `'strict-dynamic'` in `script-src`) is still removed, as 'unsafe-inline' has no effect next to it
+- JavaScript error (`settingsButton is not defined`) on the reload button of the form selection
+- Missing `Form.svg` icon of the form record
+- Form import skips sites without formcycle configuration
+- Form list respects the configured storage page
+- Translation key `error.unkown.message` renamed to `error.unknown.message`
+
+## [10.0.3] - 2026-05-11
+
+### Fixed
+
+- Respect additional parameters ([#65](https://github.com/xima-media/xm_formcycle/pull/65))
+
+## [10.0.2] - 2025-05-23
+
+### Fixed
+
+- Add the formcycle URL to the `style-src` CSP directive ([#51](https://github.com/xima-media/xm_formcycle/pull/51))
+
+## [10.0.1] - 2025-05-15
+
+### Added
+
+- Extend the CSP for the `style-src-elem` directive ([#50](https://github.com/xima-media/xm_formcycle/pull/50))
+
+## [10.0.0] - 2024-12-16
+
+### Added
+
+- TYPO3 v13 support ([#36](https://github.com/xima-media/xm_formcycle/pull/36))
+
+## [9.1.5] - 2025-05-23
+
+### Fixed
+
+- Add the formcycle URL to the `style-src` CSP directive
+
+## [9.1.4] - 2025-05-15
+
+### Fixed
+
+- Extend the CSP for the `style-src-elem` directive ([#49](https://github.com/xima-media/xm_formcycle/pull/49))
+
+## [9.1.3] - 2024-09-17
+
+### Fixed
+
+- Refresh icon in the backend form ([#39](https://github.com/xima-media/xm_formcycle/pull/39))
+- Extension key in `ext_emconf.php`
+
+## [9.1.2] - 2024-07-29
+
+### Fixed
+
+- Missing jQuery UI images ([#38](https://github.com/xima-media/xm_formcycle/pull/38))
+
+## [9.1.1] - 2024-07-03
+
+### Fixed
+
+- Extension configuration ([#34](https://github.com/xima-media/xm_formcycle/pull/34))
+
+## [9.1.0] - 2024-06-30
+
+### Added
+
+- TYPO3 v11 support ([#28](https://github.com/xima-media/xm_formcycle/pull/28))
+
+## [9.0.3] - 2024-05-25
+
+### Fixed
+
+- Disable the cache in default and integrated mode ([#32](https://github.com/xima-media/xm_formcycle/pull/32))
+
+## [9.0.2] - 2024-05-01
+
+### Added
+
+- Language parameter in the formcycle URL ([#31](https://github.com/xima-media/xm_formcycle/pull/31))
+- Include the jQuery UI CSS ([#30](https://github.com/xima-media/xm_formcycle/pull/30))
+
+## [9.0.1] - 2024-03-11
+
+### Fixed
+
+- Extend the CSP `font-src` directive for the formcycle URL ([#22](https://github.com/xima-media/xm_formcycle/pull/22))
+
+## [9.0.0] - 2024-03-11
+
+### Added
+
+- TYPO3 v12 support ([#16](https://github.com/xima-media/xm_formcycle/pull/16))
+- Release workflow with TER upload ([#17](https://github.com/xima-media/xm_formcycle/pull/17))
+
+Older releases are listed on the [GitHub releases page](https://github.com/xima-media/xm_formcycle/releases) and in the [tags](https://github.com/xima-media/xm_formcycle/tags).
+
+[Unreleased]: https://github.com/xima-media/xm_formcycle/compare/10.1.0...HEAD
+[10.1.0]: https://github.com/xima-media/xm_formcycle/compare/10.0.3...10.1.0
+[10.0.3]: https://github.com/xima-media/xm_formcycle/compare/10.0.2...10.0.3
+[10.0.2]: https://github.com/xima-media/xm_formcycle/compare/10.0.1...10.0.2
+[10.0.1]: https://github.com/xima-media/xm_formcycle/compare/10.0.0...10.0.1
+[10.0.0]: https://github.com/xima-media/xm_formcycle/compare/9.1.3...10.0.0
+[9.1.5]: https://github.com/xima-media/xm_formcycle/compare/9.1.4...9.1.5
+[9.1.4]: https://github.com/xima-media/xm_formcycle/compare/9.1.3...9.1.4
+[9.1.3]: https://github.com/xima-media/xm_formcycle/compare/9.1.2...9.1.3
+[9.1.2]: https://github.com/xima-media/xm_formcycle/compare/9.1.1...9.1.2
+[9.1.1]: https://github.com/xima-media/xm_formcycle/compare/9.1.0...9.1.1
+[9.1.0]: https://github.com/xima-media/xm_formcycle/compare/9.0.3...9.1.0
+[9.0.3]: https://github.com/xima-media/xm_formcycle/compare/9.0.2...9.0.3
+[9.0.2]: https://github.com/xima-media/xm_formcycle/compare/9.0.1...9.0.2
+[9.0.1]: https://github.com/xima-media/xm_formcycle/compare/9.0.0...9.0.1
+[9.0.0]: https://github.com/xima-media/xm_formcycle/releases/tag/9.0.0
