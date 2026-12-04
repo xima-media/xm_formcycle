@@ -8,11 +8,16 @@ use TYPO3\CMS\Core\Settings\Settings;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteSettings;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
+use Xima\XmFormcycle\Dto\ElementSettings;
 use Xima\XmFormcycle\Service\FormcycleService;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
+use Xima\XmFormcycle\Tests\Fixtures\FormcycleMock\FormcycleMock;
+use Xima\XmFormcycle\Tests\Functional\FormcycleMockTrait;
 
 class FormcycleServiceTest extends FunctionalTestCase
 {
+    use FormcycleMockTrait;
+
     protected array $testExtensionsToLoad = [
         'typo3conf/ext/xm_formcycle',
     ];
@@ -22,14 +27,15 @@ class FormcycleServiceTest extends FunctionalTestCase
     public function setUp(): void
     {
         parent::setUp();
+        $this->mockFormcycleServer();
 
         $cache = $this->createMock(FrontendInterface::class);
 
         $site = $this->createMock(Site::class);
         $site->method('getSettings')->willReturn(
             SiteSettings::create(new Settings([
-                'formcycle.clientId' => '2252',
-                'formcycle.url' => 'https://pro.form.cloud/formcycle/',
+                'formcycle.clientId' => FormcycleMock::CLIENT_ID,
+                'formcycle.url' => 'https://formcycle.example.org/formcycle/',
                 'formcycle.defaultIntegrationMode' => 'integrated',
             ]))
         );
@@ -42,9 +48,19 @@ class FormcycleServiceTest extends FunctionalTestCase
     public function testLoadAvailableForms(): void
     {
         $forms = $this->subject->getAvailableForms();
-        self::assertIsArray($forms);
-        self::assertGreaterThanOrEqual(3, count($forms), 'At least 3 test forms in response');
-        self::assertArrayHasKey('form_id', $forms[0], 'Formcycle response: form_id is set');
-        self::assertArrayHasKey('thumbnail', $forms[0], 'Formcycle response: thumbnail is set');
+
+        self::assertSame([101, 102, 103], array_column($forms, 'id'));
+        self::assertSame('Contact', $forms[0]['title']);
+    }
+
+    public function testGetFormHtml(): void
+    {
+        $settings = new ElementSettings();
+        $settings->formId = '102';
+        $settings->language = 'de';
+
+        $html = $this->subject->getFormHtml($settings);
+
+        self::assertStringContainsString('<form class="xfc-mock-form" data-form-id="102" data-lang="de">', $html);
     }
 }

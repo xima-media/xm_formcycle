@@ -12,6 +12,7 @@ All notable changes to this project are documented in this file. The format foll
 - List display mode with links to a detail page, configured by the site settings `formcycle.detailPid` and `formcycle.storagePid`
 - Forms in the link wizard, a link handler and a route enhancer for form detail links
 - Playwright acceptance tests, static code analysis (Rector, PHP-CS-Fixer, PHPStan, EditorConfig, TypoScript, YAML and XLIFF linters), coverage upload and a DDEV demo with an admin and an editor user
+- Mock formcycle server for the DDEV demo, functional and acceptance tests (all integration modes, form import)
 
 ### Changed
 
