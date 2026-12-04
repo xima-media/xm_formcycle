@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [10.1.1] - 2026-12-04
+
 ### Security
 
 - Only positive integer form ids reach the formcycle server: the AJAX endpoint (`type=1464705954`) answers any other `formId` with HTTP 400, the `xfc_form` argument is ignored if invalid, and content elements with an invalid form id show the "form not found" message
@@ -130,7 +132,8 @@ No breaking changes: TypoScript paths, template variables of the single form mod
 
 Older releases are listed on the [GitHub releases page](https://github.com/xima-media/xm_formcycle/releases) and in the [tags](https://github.com/xima-media/xm_formcycle/tags).
 
-[Unreleased]: https://github.com/xima-media/xm_formcycle/compare/10.1.0...HEAD
+[Unreleased]: https://github.com/xima-media/xm_formcycle/compare/10.1.1...HEAD
+[10.1.1]: https://github.com/xima-media/xm_formcycle/compare/10.1.0...10.1.1
 [10.1.0]: https://github.com/xima-media/xm_formcycle/compare/10.0.3...10.1.0
 [10.0.3]: https://github.com/xima-media/xm_formcycle/compare/10.0.2...10.0.3
 [10.0.2]: https://github.com/xima-media/xm_formcycle/compare/10.0.1...10.0.2
