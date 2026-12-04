@@ -64,13 +64,7 @@ export default class FormcycleSelectionElement {
         formsWrapper.classList.add('hidden')
         loadingSpinner.classList.remove('hidden')
         this.loadForms(TYPO3.settings.ajaxUrls.xm_formcycle_form_reload)
-
-        // close settings if open
-        settingsButton.classList.remove('active')
-        wrapper.classList.remove('open-settings')
       })
     }
-
-
   }
 }

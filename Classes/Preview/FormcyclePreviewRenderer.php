@@ -63,10 +63,12 @@ class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
                 return $this->linkEditContent($content, $row);
             }
 
-            for ($i = 0, $max = 5; $i < $max; $i++) {
-                $content .= '<ul><li>' . $formConfigurations[$i]['title'] . '</li></ul>';
+            foreach (array_slice($formConfigurations, 0, 5) as $formConfiguration) {
+                $content .= '<ul><li>' . $formConfiguration['title'] . '</li></ul>';
             }
-            $content .= '<ul><li>...</li></ul>';
+            if (count($formConfigurations) > 5) {
+                $content .= '<ul><li>...</li></ul>';
+            }
         }
 
         return $this->linkEditContent($content, $row);

@@ -64,4 +64,20 @@ test.describe('Formcycle content element', () => {
     // The available forms (loaded via AJAX from the formcycle server) must appear.
     await expect(contentFrame.locator('#xm-available-forms-wrapper')).toBeVisible();
   });
+
+  test('reloads the available forms', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+
+    const { wizard, contentFrame } = await openContentWizard(page);
+    await wizard.locator('button[data-identifier="forms_formcycle"]').click();
+    await contentFrame.getByText('Formcycle', { exact: true }).first().click();
+    await expect(contentFrame.locator('#xm-available-forms-wrapper')).toBeVisible();
+
+    await contentFrame.locator('#xm-reload-available-forms').click();
+
+    await expect(contentFrame.locator('#xm-available-forms-wrapper .card')).toHaveCount(3);
+    await expect(contentFrame.locator('#xm-available-forms-wrapper')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

@@ -27,7 +27,7 @@ final class ContentElementRenderingTest extends FunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->importCSVDataSet(__DIR__ . '/Fixtures/content.csv');
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/content.csv');
         $this->writeSiteConfiguration([
             'imports:',
             '  - { resource: "EXT:xm_formcycle/Configuration/Sets/Formcycle/route-enhancers.yaml" }',
@@ -60,7 +60,7 @@ final class ContentElementRenderingTest extends FunctionalTestCase
 
         self::assertStringContainsString('href="/list/101"', $html);
         self::assertStringContainsString('href="/list/102"', $html);
-        self::assertStringNotContainsString('xfc-mock-form', $html);
+        self::assertStringNotContainsString('data-form-id="101"', $html);
     }
 
     public function testListModeRendersSelectedForm(): void
@@ -69,5 +69,12 @@ final class ContentElementRenderingTest extends FunctionalTestCase
 
         self::assertStringContainsString('<form class="xfc-mock-form" data-form-id="102"', $html);
         self::assertStringNotContainsString('href="/list/101"', $html);
+    }
+
+    public function testSelectedFormDoesNotReplaceFormOfSingleFormElements(): void
+    {
+        $html = (string)$this->executeFrontendSubRequest(new InternalRequest('http://localhost/list/102'))->getBody();
+
+        self::assertStringContainsString('<form class="xfc-mock-form" data-form-id="103"', $html);
     }
 }
