@@ -106,6 +106,6 @@ return [
             'config' => [
                 'type' => 'category',
             ],
-        ]
+        ],
     ],
 ];

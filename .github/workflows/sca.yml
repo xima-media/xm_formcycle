@@ -36,12 +36,14 @@ jobs:
 
       - uses: staabm/annotate-pull-request-from-checkstyle-action@v1
         name: Annotate PHP CS Fixer
+        if: always()
         with:
           files: php-cs-fixer.xml
           notices-as-warnings: true
 
       - uses: staabm/annotate-pull-request-from-checkstyle-action@v1
         name: Annotate PHPStan
+        if: always()
         with:
           files: phpstan.xml
           notices-as-warnings: true
