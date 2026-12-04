@@ -159,6 +159,15 @@ integrated, `30` AJAX (TYPO3), `40` AJAX (formcycle), `50` iFrame) and the form 
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the local DDEV setup and tests.
 
+## Migration from version 10 to 11
+
+Version 11 adds TYPO3 14.3 and cleans up the frontend rendering. Check the following if you customized the
+extension:
+
+* **Template copies:** `Formcycle.html` renders by the `mode` variable (`integrated`, `ajax`, `iframe`, `error`).
+  Copy the new template and re-apply your changes.
+* **PHP class names:** `Xima\XmFormcycle\DataProcessing\iFrameProcessor` is now `IframeProcessor`.
+
 ## Migration from version 9 to 10
 
 If you are upgrading from version 9 to 10 (TYPO3 v12 to v13), you need to perform the following steps:

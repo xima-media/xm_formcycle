@@ -6,9 +6,16 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Breaking
+
+- `Xima\XmFormcycle\DataProcessing\iFrameProcessor` is renamed to `IframeProcessor` (data processor identifier `formcycle-iframe` is unchanged)
+- `Formcycle.html` switches the rendered markup on the new `mode` variable (`integrated`, `ajax`, `iframe`, `error`); copies of the template need the same switch
+
 ### Added
 
 - TYPO3 14.3 support (TYPO3 13.4 stays supported)
+- Frontend states: configuration and connection errors, a loading text and a failure message for AJAX forms, an empty-list message in list mode and in the backend form selection
+- TypoScript `lib.formcycleElement` holds the shared Fluid paths of all `tt_content.formcycle` objects
 
 ### Security
 
