@@ -3,6 +3,6 @@
 ,1,0,"Root","/",1
 ,2,1,"Forms","/forms",0
 "tx_xmformcycle_domain_model_form"
-,"uid","pid","id","form_id","title"
-,1,2,101,1101,"Old contact title"
-,2,2,999,1999,"Removed form"
+,"uid","pid","id","form_id","title","url"
+,1,2,101,1101,"Old contact title","https://forms.example.org/contact"
+,2,2,999,1999,"Removed form",""
