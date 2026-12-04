@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-## [10.1.0] - unreleased
+## [10.1.0] - 2026-12-04
 
 No breaking changes: TypoScript paths, template variables of the single form mode, PHP classes and TCA fields of
 10.0 keep working. New database table, so run the database compare after updating.
