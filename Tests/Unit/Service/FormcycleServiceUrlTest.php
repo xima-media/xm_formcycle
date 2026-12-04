@@ -5,6 +5,7 @@ namespace Xima\XmFormcycle\Tests\Unit\Service;
 use PHPUnit\Framework\Attributes\DataProvider;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Settings\Settings;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteSettings;
@@ -35,7 +36,7 @@ class FormcycleServiceUrlTest extends UnitTestCase
 
         $connectionPool = $this->createMock(ConnectionPool::class);
 
-        $factory = new FormcycleServiceFactory($cache, $connectionPool);
+        $factory = new FormcycleServiceFactory($cache, $connectionPool, $this->createMock(RequestFactory::class));
         $this->subject = $factory->createFromSite($site);
     }
 

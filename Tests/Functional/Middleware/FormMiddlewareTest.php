@@ -55,6 +55,15 @@ final class FormMiddlewareTest extends FunctionalTestCase
         self::assertStringStartsWith('https://formcycle.example.org/formcycle/form/provide/101?', self::$formcycleRequests[0]);
     }
 
+    public function testUnknownFormReturnsNotFound(): void
+    {
+        $response = $this->executeFrontendSubRequest(
+            (new InternalRequest('http://localhost/'))->withQueryParameters(['type' => 1464705954, 'formId' => '999'])
+        );
+
+        self::assertSame(404, $response->getStatusCode());
+    }
+
     public static function invalidFormIdDataProvider(): iterable
     {
         yield 'missing' => [''];

@@ -7,6 +7,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
+use Xima\XmFormcycle\Error\FormcycleConnectionException;
 use Xima\XmFormcycle\Form\Element\FormcycleSelection;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 
@@ -30,14 +31,18 @@ final readonly class BackendController
     public function getAvailableForms(ServerRequestInterface $request): ResponseInterface
     {
         $pageUid = $request->getQueryParams()['pageUid'] ?? 0;
-        $forms = $this->formcycleServiceFactory->createFromPageUid($pageUid)->getAvailableForms();
-        $forms = FormcycleSelection::groupForms($forms);
-
         $view = $this->viewFactory->create(new ViewFactoryData(
             templateRootPaths: ['EXT:xm_formcycle/Resources/Private/Templates/Backend/'],
             request: $request,
         ));
-        $view->assign('forms', $forms);
+
+        try {
+            $forms = $this->formcycleServiceFactory->createFromPageUid($pageUid)->getAvailableForms();
+            $view->assign('forms', FormcycleSelection::groupForms($forms));
+        } catch (FormcycleConnectionException $e) {
+            $view->assign('errorCode', $e->getCode());
+            $view->assign('errorType', 'connection');
+        }
         $html = $view->render('FormcycleSelection');
 
         $response = $this->responseFactory->createResponse()

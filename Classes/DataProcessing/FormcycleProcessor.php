@@ -10,6 +10,7 @@ use TYPO3\CMS\Frontend\ContentObject\DataProcessorInterface;
 use Xima\XmFormcycle\Dto\ElementSettings;
 use Xima\XmFormcycle\Dto\IntegrationMode;
 use Xima\XmFormcycle\Error\FormcycleConfigurationException;
+use Xima\XmFormcycle\Error\FormcycleConnectionException;
 use Xima\XmFormcycle\Service\FormcycleService;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 
@@ -87,8 +88,14 @@ class FormcycleProcessor implements DataProcessorInterface
             $this->pageRenderer->addCssFile('EXT:xm_formcycle/Resources/Public/Css/Frontend/jquery-ui.min.css');
         }
 
+        try {
+            $html = $formcycleService->getFormHtml($settings);
+        } catch (FormcycleConnectionException $e) {
+            return $this->withError($processedData, 'connection', (int)$e->getCode());
+        }
+
         $processedData['mode'] = 'integrated';
-        $processedData['form'] = ['html' => $formcycleService->getFormHtml($settings)];
+        $processedData['form'] = ['html' => $html];
 
         return $processedData;
     }

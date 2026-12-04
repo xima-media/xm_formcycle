@@ -50,6 +50,10 @@
 				<source>The site setting "formcycle.clientId" is missing</source>
 				<target>Das Site-Setting "formcycle.clientId" fehlt</target>
 			</trans-unit>
+			<trans-unit id="error.1796470001.message">
+				<source>The form could not be loaded from the formcycle server</source>
+				<target>Das Formular konnte nicht vom formcycle-Server geladen werden</target>
+			</trans-unit>
 			<trans-unit id="error.unknown.message">
 				<source>An unknown error (%s) occurred. Please contact the site administrator.</source>
 				<target>Es ist ein unbekannter Fehler (%s) aufgetreten. Bitte kontaktieren Sie den Seiten-Administrator.</target>

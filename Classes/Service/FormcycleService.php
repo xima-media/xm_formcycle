@@ -6,19 +6,23 @@ use Doctrine\DBAL\ParameterType;
 use finfo;
 use InvalidArgumentException;
 use JsonException;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
+use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use Xima\XmFormcycle\Dto\ElementSettings;
+use Xima\XmFormcycle\Dto\Form;
 use Xima\XmFormcycle\Dto\IntegrationMode;
 use Xima\XmFormcycle\Error\FormcycleConfigurationException;
 use Xima\XmFormcycle\Error\FormcycleConnectionException;
 
 final readonly class FormcycleService
 {
+    private const REQUEST_OPTIONS = ['timeout' => 10, 'http_errors' => false];
+
     private string $url;
 
     private string $clientId;
@@ -28,15 +32,17 @@ final readonly class FormcycleService
     private int $localStoragePid;
 
     /**
-    * @throws NotFoundExceptionInterface
-    * @throws FormcycleConfigurationException
-    * @throws ContainerExceptionInterface
-    */
-    public function __construct(private FrontendInterface $cache, private Site $site, private ConnectionPool $connectionPool)
-    {
+     * @throws FormcycleConfigurationException
+     */
+    public function __construct(
+        private FrontendInterface $cache,
+        private Site $site,
+        private ConnectionPool $connectionPool,
+        private RequestFactory $requestFactory,
+    ) {
         $this->url = rtrim((string)$site->getSettings()->get('formcycle.url'), '/');
-        $this->clientId = $site->getSettings()->get('formcycle.clientId');
-        $this->localStoragePid = $site->getSettings()->get('formcycle.storagePid') ?? 0;
+        $this->clientId = (string)$site->getSettings()->get('formcycle.clientId');
+        $this->localStoragePid = (int)$site->getSettings()->get('formcycle.storagePid');
         $this->defaultIntegrationMode = IntegrationMode::fromSiteSettings($site->getSettings()->get('formcycle.defaultIntegrationMode'));
 
         if (!$this->url || !GeneralUtility::isValidUrl($this->url)) {
@@ -50,7 +56,7 @@ final readonly class FormcycleService
 
     public function hasAvailableFormsCached(): bool
     {
-        return $this->cache->has('availableForms');
+        return $this->localStoragePid !== 0 || $this->cache->has('availableForms');
     }
 
     public function resetAvailableFormsCache(): void
@@ -59,37 +65,52 @@ final readonly class FormcycleService
     }
 
     /**
-    * @throws FormcycleConnectionException
-    */
-    public function getAvailableFormConfigurationByFormId(string $formId): array
+     * @throws FormcycleConnectionException
+     */
+    public function getForm(int $formId): ?Form
     {
-        $forms = $this->getAvailableForms();
+        foreach ($this->getAvailableForms() as $form) {
+            if ($form->id === $formId) {
+                return $form;
+            }
+        }
 
-        $index = array_search((int)$formId, array_column($forms, 'id'), true);
-
-        return $index !== false ? $forms[$index] : [];
+        return null;
     }
 
     /**
-    * @throws FormcycleConnectionException
-    */
+     * Forms of the local storage folder if "formcycle.storagePid" is set, otherwise of the formcycle server (cached)
+     *
+     * @return Form[]
+     * @throws FormcycleConnectionException
+     */
     public function getAvailableForms(): array
     {
-        // if local storage is set, the form data gets imported into the local database and is loaded from there,
-        // otherwise it gets loaded from the remote server
         if ($this->localStoragePid !== 0) {
-            return $this->loadAvailableFormsFromDatabase();
+            return array_map(Form::fromArray(...), $this->loadAvailableFormsFromDatabase());
         }
 
-        if ($this->cache->has('availableForms')) {
-            return $this->cache->get('availableForms');
+        $forms = $this->cache->get('availableForms');
+        if (!is_array($forms)) {
+            $forms = $this->loadFormListFromRemoteServer();
+            $this->cache->set('availableForms', $forms);
         }
 
-        $forms = $this->loadAvailableFormsFromRemoteServer();
-        $this->cache->set('availableForms', $forms);
-        return $forms;
+        return array_map(Form::fromArray(...), $forms);
     }
 
+    /**
+     * @return Form[]
+     * @throws FormcycleConnectionException
+     */
+    public function loadAvailableFormsFromRemoteServer(): array
+    {
+        return array_map(Form::fromArray(...), $this->loadFormListFromRemoteServer());
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     private function loadAvailableFormsFromDatabase(): array
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('tx_xmformcycle_domain_model_form');
@@ -104,33 +125,34 @@ final readonly class FormcycleService
     }
 
     /**
-    * @throws FormcycleConnectionException
-    */
-    public function loadAvailableFormsFromRemoteServer(): array
+     * @return array<int, array<string, mixed>> valid form entries with embedded thumbnails
+     * @throws FormcycleConnectionException
+     */
+    private function loadFormListFromRemoteServer(): array
     {
-        $jsonResponse = GeneralUtility::getUrl($this->getFormListUrl());
-
-        if (!$jsonResponse) {
+        $response = $this->request($this->getFormListUrl(), 1709102526);
+        if ($response->getStatusCode() !== 200) {
             throw new FormcycleConnectionException('Loading available forms: No response of endpoint', 1709102526);
         }
 
         try {
-            $forms = json_decode($jsonResponse, true, 512, JSON_THROW_ON_ERROR);
+            $forms = json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
-            throw new FormcycleConnectionException(
-                'Loading available forms: Invalid JSON response of endpoint',
-                1709102526
-            );
+            $forms = null;
         }
 
-        if (!is_array($forms)) {
-            throw new FormcycleConnectionException(
-                'Loading available forms: Invalid JSON response of endpoint',
-                1709102526
-            );
+        if (!is_array($forms) || !array_is_list($forms)) {
+            throw new FormcycleConnectionException('Loading available forms: Invalid JSON response of endpoint', 1709102526);
         }
 
-        $this->encodePreviewImages($forms);
+        foreach ($forms as &$form) {
+            try {
+                Form::fromArray(is_array($form) ? $form : []);
+            } catch (InvalidArgumentException) {
+                throw new FormcycleConnectionException('Loading available forms: Invalid form in response of endpoint', 1709102526);
+            }
+            $form['thumbnail'] = $this->embedThumbnail((string)($form['thumbnail'] ?? ''));
+        }
 
         return $forms;
     }
@@ -144,23 +166,38 @@ final readonly class FormcycleService
         );
     }
 
-    private function encodePreviewImages(array &$forms): void
+    private function embedThumbnail(string $thumbnail): string
     {
-        foreach ($forms as &$form) {
-            $thumbnail = $form['thumbnail'] ?? '';
-            if ($thumbnail && GeneralUtility::isValidUrl($thumbnail)) {
-                $imageData = GeneralUtility::getUrl($thumbnail);
-                $fileInfo = new finfo(FILEINFO_MIME_TYPE);
-                $mimeType = $fileInfo->buffer($imageData);
-                $form['thumbnail'] = 'data:' . $mimeType . ';base64,' . base64_encode($imageData);
-            }
+        $scheme = parse_url($thumbnail, PHP_URL_SCHEME);
+        if ($scheme !== 'http' && $scheme !== 'https') {
+            return $thumbnail;
         }
+
+        try {
+            $response = $this->request($thumbnail, 1709102526);
+        } catch (FormcycleConnectionException) {
+            return '';
+        }
+        if ($response->getStatusCode() !== 200) {
+            return '';
+        }
+
+        $imageData = (string)$response->getBody();
+        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->buffer($imageData);
+
+        return 'data:' . $mimeType . ';base64,' . base64_encode($imageData);
     }
 
-    public function getCspUrl(): string
+    /**
+     * @throws FormcycleConnectionException if the server can't be reached
+     */
+    private function request(string $url, int $errorCode): ResponseInterface
     {
-        $adminUrl = $this->getAdminUrl();
-        return pathinfo($adminUrl, PATHINFO_DIRNAME);
+        try {
+            return $this->requestFactory->request($url, 'GET', self::REQUEST_OPTIONS);
+        } catch (ClientExceptionInterface $e) {
+            throw new FormcycleConnectionException('Request to formcycle server failed: ' . $e->getMessage(), $errorCode, $e);
+        }
     }
 
     public function getAdminUrl(): string
@@ -244,10 +281,21 @@ final readonly class FormcycleService
         return $this->defaultIntegrationMode;
     }
 
+    /**
+     * @return string HTML of the form, empty if the formcycle server doesn't know it
+     * @throws FormcycleConnectionException
+     */
     public function getFormHtml(ElementSettings $settings): string
     {
-        $url = $this->getIntegratedFormUrl($settings);
-        return GeneralUtility::getUrl($url) ?: '';
+        $response = $this->request($this->getIntegratedFormUrl($settings), 1796470001);
+        if ($response->getStatusCode() === 404) {
+            return '';
+        }
+        if ($response->getStatusCode() !== 200) {
+            throw new FormcycleConnectionException('Loading form: No response of endpoint', 1796470001);
+        }
+
+        return (string)$response->getBody();
     }
 
     public function getIntegratedFormUrl(ElementSettings $settings): string

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Xima\XmFormcycle\Tests\Functional\Command;
 
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Psr7\Response;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use TYPO3\CMS\Core\Authentication\CommandLineUserAuthentication;
@@ -56,5 +58,19 @@ final class ImportFormsCommandTest extends FunctionalTestCase
             array_map(static fn (array $row): array => [(int)$row['id'], (int)$row['pid'], $row['title']], $rows)
         );
         self::assertSame(1, (int)$rows[0]['uid'], 'Existing form is updated in place');
+    }
+
+    public function testImportKeepsValuesTheServerDoesNotSend(): void
+    {
+        Bootstrap::initializeBackendUser(CommandLineUserAuthentication::class);
+        $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler']['formcycleMock'] = static fn () => static fn () => Create::promiseFor(new Response(200, [], '[{"id": 101, "title": "Contact"}]'));
+
+        $commandTester = new CommandTester($this->get(CommandRegistry::class)->get('formcycle:import-forms'));
+        $commandTester->execute([]);
+
+        $row = $this->get(ConnectionPool::class)->getConnectionForTable('tx_xmformcycle_domain_model_form')
+            ->select(['title', 'url'], 'tx_xmformcycle_domain_model_form', ['uid' => 1])
+            ->fetchAssociative();
+        self::assertSame(['title' => 'Contact', 'url' => 'https://forms.example.org/contact'], $row);
     }
 }
