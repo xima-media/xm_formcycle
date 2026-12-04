@@ -11,12 +11,21 @@ All notable changes to this project are documented in this file. The format foll
 - One TypoScript object renders every formcycle element: `tt_content.formcycle.10` (FLUIDTEMPLATE inside an uncached `COA_INT`). The objects `tt_content.formcycle.10`–`60` of 10.x (`<n>.1` per integration mode, `60.1` for the list) are gone
 - One data processor `Xima\XmFormcycle\DataProcessing\FormcycleProcessor` (identifier `formcycle`) replaces `AbstractProcessor`, `AjaxProcessor`, `IntegratedProcessor` and `iFrameProcessor` (identifiers `formcycle-ajax`, `formcycle-integrated`, `formcycle-iframe`)
 - `IntegrationMode::Ajax` and `IntegrationMode::forDataProcessing()` are removed
+- `FormcycleService` returns `Xima\XmFormcycle\Dto\Form` objects instead of arrays (`getAvailableForms()`, `loadAvailableFormsFromRemoteServer()`), `getAvailableFormConfigurationByFormId(string)` is replaced by `getForm(int): ?Form`, `getCspUrl()` is removed. `FormcycleService` and `FormcycleServiceFactory` get TYPO3's `RequestFactory` injected
+- `FormcycleService::getFormHtml()` throws `FormcycleConnectionException` if the formcycle server fails (it returns an empty string only for unknown forms)
 - `Formcycle.html` switches the rendered markup on the new `mode` variable (`list`, `integrated`, `ajax`, `iframe`, `error`; none if the form can't be determined); copies of the template need the same switch
 
 ### Added
 
 - TYPO3 14.3 support (TYPO3 13.4 stays supported)
 - Frontend states: configuration and connection errors, a loading text and a failure message for AJAX forms, an empty-list message in list mode and in the backend form selection
+
+### Changed
+
+- Requests to the formcycle server use TYPO3's HTTP client (proxy and TLS settings of `$GLOBALS['TYPO3_CONF_VARS']['HTTP']` apply) with a 10 second timeout
+- Integrated mode shows a connection error if the formcycle server fails; the AJAX (TYPO3) endpoint answers 404 for unknown forms and 502 if the server fails, so the AJAX failure message appears
+- The backend form selection shows connection errors after reloading and reads imported forms without a loading step
+- Form titles and thumbnails in the backend preview are escaped
 
 ### Security
 

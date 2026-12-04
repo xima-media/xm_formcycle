@@ -38,6 +38,9 @@
 			<trans-unit id="error.1734275657.message">
 				<source>The site setting "formcycle.clientId" is missing</source>
 			</trans-unit>
+			<trans-unit id="error.1796470001.message">
+				<source>The form could not be loaded from the formcycle server</source>
+			</trans-unit>
 			<trans-unit id="error.unknown.message">
 				<source>An unknown error (%s) occurred. Please contact the site administrator.</source>
 			</trans-unit>

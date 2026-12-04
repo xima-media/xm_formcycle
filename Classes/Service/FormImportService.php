@@ -9,6 +9,7 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\StringUtility;
+use Xima\XmFormcycle\Dto\Form;
 use Xima\XmFormcycle\Error\FormcycleConnectionException;
 
 final readonly class FormImportService
@@ -71,12 +72,10 @@ final readonly class FormImportService
         // compare forms to import with existing
         $formsToDeleteCmd = [];
         $existingFormUidMapping = [];
+        $idsToImport = array_map(static fn (Form $form): int => $form->id, $formsToImport);
         while ($existingForm = $existingFormRows->fetchAssociative()) {
-            $keys = array_column($formsToImport, 'id');
-            $key = array_search($existingForm['id'], $keys, true);
-
-            if ($key !== false) {
-                $existingFormUidMapping[$formsToImport[$key]['id']] = $existingForm['uid'];
+            if (in_array((int)$existingForm['id'], $idsToImport, true)) {
+                $existingFormUidMapping[(int)$existingForm['id']] = $existingForm['uid'];
                 continue;
             }
             $formsToDeleteCmd[self::TABLE_NAME][$existingForm['uid']]['delete'] = 1;
@@ -95,15 +94,14 @@ final readonly class FormImportService
         // import new forms and update existing ones
         $data = [];
         foreach ($formsToImport as $form) {
-            if ($existingFormUidMapping[$form['id']] ?? false) {
-                $uid = $existingFormUidMapping[$form['id']];
+            if ($existingFormUidMapping[$form->id] ?? false) {
+                $uid = $existingFormUidMapping[$form->id];
                 $importInfo['updated']++;
             } else {
                 $uid = StringUtility::getUniqueId('NEW');
                 $importInfo['new']++;
             }
-            $form['pid'] = $storagePid;
-            $data[self::TABLE_NAME][$uid] = $form;
+            $data[self::TABLE_NAME][$uid] = [...$form->toRecord(), 'pid' => $storagePid];
         }
         $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start($data, []);

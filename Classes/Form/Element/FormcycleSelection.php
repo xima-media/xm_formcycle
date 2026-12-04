@@ -8,6 +8,7 @@ use TYPO3\CMS\Core\Site\Entity\NullSite;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
+use Xima\XmFormcycle\Dto\Form;
 use Xima\XmFormcycle\Error\FormcycleConfigurationException;
 use Xima\XmFormcycle\Error\FormcycleConnectionException;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
@@ -81,21 +82,20 @@ class FormcycleSelection extends AbstractFormElement
         return $resultArray;
     }
 
+    /**
+     * @param Form[] $forms
+     * @return array<int|string, Form[]>
+     */
     public static function groupForms(array $forms): array
     {
         $groupedForms = [];
         foreach ($forms as $form) {
-            $index = $form['group'] ?? 0;
+            $index = $form->group;
             $groupedForms[$index] ??= [];
             $groupedForms[$index][] = $form;
         }
         // sort "others" group (index=0) to end of array
-        uksort($groupedForms, static function ($a, $b) {
-            if ($b === 0) {
-                return -1;
-            }
-            return $a > $b ? 0 : 1;
-        });
+        uksort($groupedForms, static fn (int|string $a, int|string $b): int => ($a === 0) <=> ($b === 0) ?: strnatcasecmp((string)$a, (string)$b));
         return $groupedForms;
     }
 }

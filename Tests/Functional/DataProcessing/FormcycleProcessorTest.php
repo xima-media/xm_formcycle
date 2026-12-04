@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Xima\XmFormcycle\Tests\Functional\DataProcessing;
 
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Http\ServerRequest;
@@ -125,5 +127,15 @@ final class FormcycleProcessorTest extends FunctionalTestCase
 
         self::assertArrayNotHasKey('mode', $processedData);
         self::assertSame([], self::$formcycleRequests);
+    }
+
+    public function testUnreachableServerSetsConnectionError(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler']['formcycleMock'] = static fn () => static fn () => Create::promiseFor(new Response(500));
+
+        $processedData = $this->process([]);
+
+        self::assertSame('error', $processedData['mode']);
+        self::assertSame(['type' => 'connection', 'code' => 1796470001], $processedData['error']);
     }
 }

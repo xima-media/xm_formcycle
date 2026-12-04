@@ -6,6 +6,7 @@ use TYPO3\CMS\Backend\Preview\StandardContentPreviewRenderer;
 use TYPO3\CMS\Backend\View\BackendLayout\Grid\GridColumnItem;
 use TYPO3\CMS\Core\Domain\RecordInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Xima\XmFormcycle\Error\FormcycleConnectionException;
 use Xima\XmFormcycle\Service\FormcycleService;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 
@@ -37,38 +38,36 @@ class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
 
         if ($row['tx_xmformcycle_display_mode'] == 0) {
             try {
-                $formConfiguration = $formcycleService->getAvailableFormConfigurationByFormId($row['tx_xmformcycle_form_id']);
-            } catch (\Throwable) {
-                $formConfiguration = null;
+                $form = $formcycleService->getForm((int)$row['tx_xmformcycle_form_id']);
+            } catch (FormcycleConnectionException) {
+                $form = null;
             }
-            if (empty($formConfiguration)) {
-                $content = 'Configured form ID: ' . $row['tx_xmformcycle_form_id'];
+            if ($form === null) {
+                $content = 'Configured form ID: ' . htmlspecialchars($row['tx_xmformcycle_form_id']);
                 return $this->linkEditContent($content, $record);
             }
 
-            if ($formConfiguration['thumbnail'] ?? false) {
-                $content .= '<span class="d-inline-block mb-2" style="background-color:#ededed"><img width="200" alt="Formcycle form preview" src="' . $formConfiguration['thumbnail'] . '" /></span><br />';
+            if ($form->thumbnail !== '') {
+                $content .= '<span class="d-inline-block mb-2" style="background-color:#ededed"><img width="200" alt="Formcycle form preview" src="' . htmlspecialchars($form->thumbnail) . '" /></span><br />';
             }
 
-            if ($formConfiguration['title'] ?? false) {
-                $content .= $formConfiguration['title'];
-            }
+            $content .= htmlspecialchars($form->title);
         } elseif ($row['tx_xmformcycle_display_mode'] == 1) {
             try {
-                $formConfigurations = $formcycleService->getAvailableForms();
-            } catch (\Throwable) {
-                $formConfigurations = null;
+                $forms = $formcycleService->getAvailableForms();
+            } catch (FormcycleConnectionException) {
+                $forms = [];
             }
 
-            if (empty($formConfigurations)) {
+            if ($forms === []) {
                 $content = 'No forms found for current configuration';
                 return $this->linkEditContent($content, $record);
             }
 
-            foreach (array_slice($formConfigurations, 0, 5) as $formConfiguration) {
-                $content .= '<ul><li>' . $formConfiguration['title'] . '</li></ul>';
+            foreach (array_slice($forms, 0, 5) as $form) {
+                $content .= '<ul><li>' . htmlspecialchars($form->title) . '</li></ul>';
             }
-            if (count($formConfigurations) > 5) {
+            if (count($forms) > 5) {
                 $content .= '<ul><li>...</li></ul>';
             }
         }

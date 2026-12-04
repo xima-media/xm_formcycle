@@ -169,6 +169,8 @@ extension:
   `plugin.tx_xmformcycle.view` constants.
 * **Data processors:** `AjaxProcessor`, `IntegratedProcessor`, `iFrameProcessor` and `AbstractProcessor` are
   replaced by `Xima\XmFormcycle\DataProcessing\FormcycleProcessor` (identifier `formcycle`).
+* **PHP API:** `FormcycleService` returns `Xima\XmFormcycle\Dto\Form` objects (`$form->title` instead of
+  `$form['title']`); `getAvailableFormConfigurationByFormId($id)` becomes `getForm((int)$id)`.
 * **Template copies:** `Formcycle.html` renders by the `mode` variable (`list`, `integrated`, `ajax`, `iframe`,
   `error`). Copy the new template and re-apply your changes.
 

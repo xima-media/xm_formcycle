@@ -9,6 +9,7 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use TYPO3\CMS\Core\Routing\PageArguments;
 use Xima\XmFormcycle\Dto\ElementSettings;
+use Xima\XmFormcycle\Error\FormcycleConnectionException;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 
 class FormMiddleware implements MiddlewareInterface
@@ -37,7 +38,14 @@ class FormMiddleware implements MiddlewareInterface
         $settings->formId = $formId;
 
         $site = $request->getAttribute('site');
-        $html = $this->formcycleServiceFactory->createFromSite($site)->getFormHtml($settings);
+        try {
+            $html = $this->formcycleServiceFactory->createFromSite($site)->getFormHtml($settings);
+        } catch (FormcycleConnectionException) {
+            return $this->responseFactory->createResponse(502);
+        }
+        if ($html === '') {
+            return $this->responseFactory->createResponse(404);
+        }
 
         $response = $this->responseFactory->createResponse();
         $response->getBody()->write($html);
