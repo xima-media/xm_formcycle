@@ -8,7 +8,13 @@ require __DIR__ . '/FormcycleMock.php';
 
 use Xima\XmFormcycle\Tests\Fixtures\FormcycleMock\FormcycleMock;
 
-$response = FormcycleMock::respond((string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), $_GET);
+$url = sprintf(
+    '%s://%s%s',
+    ($_SERVER['HTTPS'] ?? '') === 'on' ? 'https' : 'http',
+    $_SERVER['HTTP_HOST'] ?? 'localhost',
+    (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH)
+);
+$response = FormcycleMock::respond($url, $_GET);
 
 http_response_code($response['status']);
 header('Content-Type: ' . $response['contentType'] . '; charset=utf-8');
