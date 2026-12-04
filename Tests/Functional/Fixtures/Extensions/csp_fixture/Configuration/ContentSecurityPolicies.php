@@ -7,13 +7,14 @@ use TYPO3\CMS\Core\Security\ContentSecurityPolicy\Mutation;
 use TYPO3\CMS\Core\Security\ContentSecurityPolicy\MutationCollection;
 use TYPO3\CMS\Core\Security\ContentSecurityPolicy\MutationMode;
 use TYPO3\CMS\Core\Security\ContentSecurityPolicy\Scope;
+use TYPO3\CMS\Core\Security\ContentSecurityPolicy\SourceKeyword;
 use TYPO3\CMS\Core\Security\ContentSecurityPolicy\UriValue;
 use TYPO3\CMS\Core\Type\Map;
 
 return Map::fromEntries([
     Scope::frontend(),
     new MutationCollection(
-        new Mutation(MutationMode::Extend, Directive::ScriptSrc, new UriValue('https://scripts.example.org')),
+        new Mutation(MutationMode::Extend, Directive::ScriptSrc, new UriValue('https://scripts.example.org'), SourceKeyword::strictDynamic),
         new Mutation(MutationMode::Extend, Directive::StyleSrcElem, new UriValue('https://styles.example.org')),
     ),
 ]);

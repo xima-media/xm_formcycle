@@ -56,12 +56,13 @@ final class ContentSecurityPolicyTest extends FunctionalTestCase
         self::assertContains('https://formcycle.example.org/formcycle/', $directives['style-src-elem'] ?? []);
     }
 
-    public function testNonceDoesNotDisableUnsafeInline(): void
+    public function testNonceAndStrictDynamicDoNotDisableUnsafeInline(): void
     {
         $response = $this->executeFrontendSubRequest(new InternalRequest('http://localhost/single'));
         $directives = $this->parsePolicy($response->getHeaderLine('Content-Security-Policy'));
 
         self::assertNotEmpty($directives['script-src'] ?? []);
+        self::assertNotContains("'strict-dynamic'", $directives['script-src'], 'browsers ignore unsafe-inline next to strict-dynamic');
         foreach (['script-src', 'style-src-elem'] as $directive) {
             foreach ($directives[$directive] ?? [] as $source) {
                 self::assertStringStartsNotWith("'nonce-", $source, $directive . ' must not contain a nonce, browsers ignore unsafe-inline then');
