@@ -1,6 +1,6 @@
 {
 	"name": "xima/xm-formcycle-csp-fixture",
-	"description": "Adds a script-src source, to check that xm_formcycle extends the policy",
+	"description": "Adds frontend CSP sources, to check how xm_formcycle changes the policy",
 	"license": "GPL-2.0-or-later",
 	"type": "typo3-cms-extension",
 	"require": {
