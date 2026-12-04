@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - master
+      - '10.x'
       - 'renovate/**'
   pull_request:
     branches:
       - master
+      - '10.x'
 
 permissions:
   contents: read
