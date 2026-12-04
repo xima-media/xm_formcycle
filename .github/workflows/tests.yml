@@ -25,6 +25,9 @@ jobs:
           - { typo3-version: "13.4", php-version: "8.2" }
           - { typo3-version: "13.4", php-version: "8.3" }
           - { typo3-version: "13.4", php-version: "8.4" }
+          - { typo3-version: "14.3", php-version: "8.2" }
+          - { typo3-version: "14.3", php-version: "8.3" }
+          - { typo3-version: "14.3", php-version: "8.4" }
 
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +55,9 @@ jobs:
           - { typo3-version: "13.4", php-version: "8.2" }
           - { typo3-version: "13.4", php-version: "8.3" }
           - { typo3-version: "13.4", php-version: "8.4" }
+          - { typo3-version: "14.3", php-version: "8.2" }
+          - { typo3-version: "14.3", php-version: "8.3" }
+          - { typo3-version: "14.3", php-version: "8.4" }
 
     steps:
       - uses: actions/checkout@v7
@@ -83,6 +89,8 @@ jobs:
         include:
           - { typo3-version: "13.4", php-version: "8.2" }
           - { typo3-version: "13.4", php-version: "8.4" }
+          - { typo3-version: "14.3", php-version: "8.2" }
+          - { typo3-version: "14.3", php-version: "8.4" }
 
     steps:
       - uses: actions/checkout@v7

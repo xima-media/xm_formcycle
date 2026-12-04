@@ -1,5 +1,6 @@
 base: /
 dependencies:
+  - bootstrap-package/full
   - xima/xm-formcycle
 languages:
   -

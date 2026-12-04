@@ -23,11 +23,11 @@
 	"require": {
 		"php": "^8.2",
 		"ext-fileinfo": "*",
-		"typo3/cms-core": "^13.4"
+		"typo3/cms-core": "^13.4 || ^14.3"
 	},
 	"require-dev": {
 		"armin/editorconfig-cli": "^2.0",
-		"bk2k/bootstrap-package": "^15.0",
+		"bk2k/bootstrap-package": "^15.0 || ^16.0",
 		"ergebnis/composer-normalize": "^2.54",
 		"friendsofphp/php-cs-fixer": "^3.57",
 		"helhum/typo3-console": "^8.2 || ^9.0",
@@ -38,8 +38,8 @@
 		"rector/rector": "<2.9",
 		"saschaegerer/phpstan-typo3": "^2.1 || ^3.0",
 		"ssch/typo3-rector": "^3.3",
-		"typo3/cms-base-distribution": "^13.4",
-		"typo3/cms-lowlevel": "^13.4",
+		"typo3/cms-base-distribution": "^13.4 || ^14.3",
+		"typo3/cms-lowlevel": "^13.4 || ^14.3",
 		"typo3/testing-framework": "^9.0"
 	},
 	"autoload": {

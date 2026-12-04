@@ -12,7 +12,7 @@ class ElementSettingsTest extends UnitTestCase
 {
     public function testBrokenElementSettings(): void
     {
-        $cObj = $this->getAccessibleMock(ContentObjectRenderer::class);
+        $cObj = $this->createMock(ContentObjectRenderer::class);
         $settings = ElementSettings::createFromContentElement($cObj);
         self::assertEquals(0, $settings->successPid);
         self::assertEquals(0, $settings->errorPid);
