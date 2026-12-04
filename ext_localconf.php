@@ -1,5 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
+use Xima\XmFormcycle\Form\Element\FormcycleSelection;
+
 if (!defined('TYPO3')) {
     die('Access denied.');
 }
@@ -8,7 +12,7 @@ if (!defined('TYPO3')) {
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1709039883] = [
     'nodeName' => 'formcycle-selection',
     'priority' => 40,
-    'class' => \Xima\XmFormcycle\Form\Element\FormcycleSelection::class,
+    'class' => FormcycleSelection::class,
 ];
 
 // register cache

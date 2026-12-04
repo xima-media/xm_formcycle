@@ -1,9 +1,7 @@
 {
 	"name": "xima/xima-typo3-formcycle",
 	"description": "TYPO3 extension to include your formcycle forms",
-	"license": [
-		"GPL-2.0+"
-	],
+	"license": "GPL-2.0-or-later",
 	"type": "typo3-cms-extension",
 	"keywords": [
 		"TYPO3 CMS",
@@ -18,32 +16,32 @@
 		}
 	],
 	"homepage": "https://www.xima.de",
+	"support": {
+		"issues": "https://github.com/xima-media/xm_formcycle/issues",
+		"source": "https://github.com/xima-media/xm_formcycle"
+	},
 	"require": {
 		"php": "^8.2",
 		"ext-fileinfo": "*",
-		"typo3/cms-core": "^13.0"
+		"typo3/cms-core": "^13.4"
 	},
 	"require-dev": {
 		"armin/editorconfig-cli": "^2.0",
-		"bk2k/bootstrap-package": "^14.0 || dev-master",
-		"ergebnis/composer-normalize": "^2.44",
-		"friendsofphp/php-cs-fixer": "^3.34.1",
-		"helhum/typo3-console": "^8.1 || dev-issue/1169",
-		"helmich/typo3-typoscript-lint": "^3.2.1",
-		"move-elevator/composer-translation-validator": "^1.3.1",
-		"saschaegerer/phpstan-typo3": "^2.1.1 || ^3.0.0",
-		"ssch/typo3-rector": "^3.9.0",
-		"symfony/translation": "^7.0",
+		"bk2k/bootstrap-package": "^15.0",
+		"ergebnis/composer-normalize": "^2.54",
+		"friendsofphp/php-cs-fixer": "^3.57",
+		"helhum/typo3-console": "^8.2 || ^9.0",
+		"helmich/typo3-typoscript-lint": "^3.3",
+		"move-elevator/composer-translation-validator": "^1.4",
+		"phpstan/extension-installer": "^1.3",
+		"phpstan/phpstan": "^2.0 <2.4",
+		"rector/rector": "<2.9",
+		"saschaegerer/phpstan-typo3": "^2.1 || ^3.0",
+		"ssch/typo3-rector": "^3.3",
 		"typo3/cms-base-distribution": "^13.4",
 		"typo3/cms-lowlevel": "^13.4",
-		"typo3/testing-framework": "^9.1"
+		"typo3/testing-framework": "^9.0"
 	},
-	"repositories": [
-		{
-			"type": "github",
-			"url": "git@github.com:bmack/TYPO3-Console.git"
-		}
-	],
 	"autoload": {
 		"psr-4": {
 			"Xima\\XmFormcycle\\": "Classes/"
@@ -58,60 +56,72 @@
 		"allow-plugins": {
 			"ergebnis/composer-normalize": true,
 			"move-elevator/composer-translation-validator": true,
+			"phpstan/extension-installer": true,
 			"typo3/class-alias-loader": true,
 			"typo3/cms-composer-installers": true
 		},
-		"sort-packages": true
+		"lock": false,
+		"sort-packages": true,
+		"vendor-dir": "vendor"
 	},
 	"extra": {
 		"typo3/cms": {
-			"extension-key": "xm_formcycle"
+			"extension-key": "xm_formcycle",
+			"web-dir": "public"
 		}
 	},
 	"scripts": {
 		"ci:composer:normalize": "@composer normalize --no-check-lock --dry-run",
-		"ci:editorconfig:lint": "ec --strict --git-only -n --git-only-cmd='git ls-files -- . :!.ddev'",
-		"ci:language:lint": "composer validate-translations Resources/Private/Language",
-		"ci:php:fixer": "php-cs-fixer --config=php-cs-fixer.php fix --dry-run --format=checkstyle > php-cs-fixer.xml || true",
-		"ci:php:lint": "find *.php . -name '*.php' ! -path './vendor/*'  ! -path './var/*' ! -path '*node_modules/*' ! -path './public/*' -print0 | xargs -0 -n 1 -P 4 php -l",
-		"ci:php:stan": "phpstan --no-progress --error-format=checkstyle > phpstan.xml || true",
-		"ci:rector": "rector --dry-run",
+		"ci:editorconfig:lint": "ec --strict --git-only -n",
+		"ci:language:lint": "@composer validate-translations Resources/Private/Language",
+		"ci:php:fixer": "php-cs-fixer --config=php-cs-fixer.php fix --dry-run --format=checkstyle > php-cs-fixer.xml",
+		"ci:php:lint": "find *.php . -name '*.php' ! -path './vendor/*' ! -path './var/*' ! -path '*node_modules/*' ! -path './public/*' -print0 | xargs -0 -n 1 -P 4 php -l",
+		"ci:php:rector": "rector --dry-run",
+		"ci:php:stan": "phpstan --no-progress --error-format=checkstyle > phpstan.xml",
 		"ci:sca": [
 			"@ci:composer:normalize",
+			"@ci:editorconfig:lint",
 			"@ci:php:lint",
+			"@ci:php:rector",
 			"@ci:php:fixer",
 			"@ci:php:stan",
 			"@ci:language:lint",
-			"@ci:rector",
-			"@ci:editorconfig:lint",
 			"@ci:typoscript:lint",
 			"@ci:yaml:lint"
 		],
-		"ci:test:functional": "phpunit -c phpunit.functional.xml",
-		"ci:test:unit": "phpunit -c phpunit.unit.xml",
 		"ci:typoscript:lint": "typoscript-lint --fail-on-warnings",
-		"ci:yaml:lint": "find ./ ! -path './vendor/*' ! -path '*/node_modules/*' ! -path './public/*' \\( -name '*.yaml' -o -name '*.yml' \\) | xargs -r yaml-lint",
+		"ci:yaml:lint": "find ./ ! -path '*node_modules/*' ! -path './vendor/*' ! -path './public/*' \\( -name '*.yaml' -o -name '*.yml' \\) | xargs -r yaml-lint --parse-tags",
 		"composer:normalize": "@composer normalize --no-check-lock",
-		"editorconfig:fix": "ec --strict --fix --git-only -n --git-only-cmd='git ls-files -- . :!.ddev'",
-		"language:lint": "composer validate-translations Resources/Private/Language",
+		"editorconfig:lint": "ec --strict --fix --git-only -n",
+		"language:lint": "@composer validate-translations Resources/Private/Language",
 		"php:fixer": "php-cs-fixer --config=php-cs-fixer.php fix",
-		"php:lint": "find *.php . -name '*.php' ! -path './vendor/*'  ! -path './var/*' ! -path '*node_modules/*' ! -path './public/*' -print0 | xargs -0 -n 1 -P 4 php -l",
+		"php:lint": "find *.php . -name '*.php' ! -path './vendor/*' ! -path './var/*' ! -path '*node_modules/*' ! -path './public/*' -print0 | xargs -0 -n 1 -P 4 php -l",
+		"php:rector": "rector",
 		"php:stan": "phpstan --generate-baseline=phpstan-baseline.neon --allow-empty-baseline",
-		"rector": "rector",
 		"sca": [
 			"@composer:normalize",
-			"@php:fixer",
-			"@rector",
-			"@editorconfig:fix",
+			"@editorconfig:lint",
 			"@php:lint",
-			"@language:lint",
+			"@php:rector",
+			"@php:fixer",
 			"@php:stan",
+			"@language:lint",
 			"@typoscript:lint",
 			"@yaml:lint"
 		],
-		"test:functional": "php vendor/bin/phpunit -c phpunit.functional.xml",
-		"test:unit": "php vendor/bin/phpunit -c phpunit.unit.xml",
+		"test": [
+			"@test:unit",
+			"@test:functional"
+		],
+		"test:coverage": [
+			"@test:coverage:unit",
+			"@test:coverage:functional"
+		],
+		"test:coverage:functional": "phpunit -c phpunit.functional.xml --coverage-clover coverage/clover-functional.xml",
+		"test:coverage:unit": "phpunit -c phpunit.unit.xml --coverage-clover coverage/clover-unit.xml",
+		"test:functional": "phpunit -c phpunit.functional.xml",
+		"test:unit": "phpunit -c phpunit.unit.xml",
 		"typoscript:lint": "typoscript-lint",
-		"yaml:lint": "find ./ ! -path './vendor/*' ! -path '*/node_modules/*' ! -path './public/*' \\( -name '*.yaml' -o -name '*.yml' \\) | xargs -r yaml-lint"
+		"yaml:lint": "find ./ ! -path '*node_modules/*' ! -path './vendor/*' ! -path './public/*' \\( -name '*.yaml' -o -name '*.yml' \\) | xargs -r yaml-lint --parse-tags"
 	}
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Tests\Unit\Dto;
 
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;

@@ -33,7 +33,7 @@ final readonly class BackendController
         $forms = FormcycleSelection::groupForms($forms);
 
         $view = GeneralUtility::makeInstance(StandaloneView::class);
-        $view->setTemplatePathAndFilename('EXT:xm_formcycle/Resources/Private/Templates/Backend/FormcycleSelection.html');
+        $view->getRenderingContext()->getTemplatePaths()->setTemplatePathAndFilename('EXT:xm_formcycle/Resources/Private/Templates/Backend/FormcycleSelection.html');
         $view->assign('forms', $forms);
         $html = $view->render();
 

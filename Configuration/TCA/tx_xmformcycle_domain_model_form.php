@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'ctrl' => [
         'title' => 'LLL:EXT:xm_formcycle/Resources/Private/Language/locallang_db.xlf:tx_xmformcycle_domain_model_form',
@@ -106,6 +108,6 @@ return [
             'config' => [
                 'type' => 'category',
             ],
-        ]
+        ],
     ],
 ];
