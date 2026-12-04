@@ -10,8 +10,11 @@ All notable changes to this project are documented in this file. The format foll
 
 - One TypoScript object renders every formcycle element: `tt_content.formcycle.10` (FLUIDTEMPLATE inside an uncached `COA_INT`). The objects `tt_content.formcycle.10`–`60` of 10.x (`<n>.1` per integration mode, `60.1` for the list) are gone
 - One data processor `Xima\XmFormcycle\DataProcessing\FormcycleProcessor` (identifier `formcycle`) replaces `AbstractProcessor`, `AjaxProcessor`, `IntegratedProcessor` and `iFrameProcessor` (identifiers `formcycle-ajax`, `formcycle-integrated`, `formcycle-iframe`)
-- `IntegrationMode::Ajax` and `IntegrationMode::forDataProcessing()` are removed
+- `IntegrationMode` is an int-backed enum with the database values (`Default` = 0 … `Iframe` = 4); `IntegrationMode::Ajax`, `forDataProcessing()` and `forDatabase()` are removed (use `->value`)
 - `FormcycleService` returns `Xima\XmFormcycle\Dto\Form` objects instead of arrays (`getAvailableForms()`, `loadAvailableFormsFromRemoteServer()`), `getAvailableFormConfigurationByFormId(string)` is replaced by `getForm(int): ?Form`, `getCspUrl()` is removed. `FormcycleService` and `FormcycleServiceFactory` get TYPO3's `RequestFactory` injected
+- Static TypoScript template "Formcycle" and `Configuration/TypoScript/` removed: the site set `xima/xm-formcycle` is the only TypoScript entry point (`Configuration/Sets/Formcycle/setup.typoscript`)
+- Upgrade wizard `xmFormcycle_flexformMigration` (9.x FlexForms → 10.x fields) removed: update from 9.x via 10.x
+- `ext_tables.sql` only defines columns TYPO3 can't derive from TCA; run the database compare (column types of integration mode and jQuery checkboxes change, no data loss)
 - `FormcycleService::getFormHtml()` throws `FormcycleConnectionException` if the formcycle server fails (it returns an empty string only for unknown forms)
 - `Formcycle.html` switches the rendered markup on the new `mode` variable (`list`, `integrated`, `ajax`, `iframe`, `error`; none if the form can't be determined); copies of the template need the same switch
 

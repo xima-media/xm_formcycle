@@ -2,38 +2,23 @@
 
 namespace Xima\XmFormcycle\Dto;
 
-enum IntegrationMode: string
+/**
+ * Integration mode of a content element, backed by the value of tt_content.tx_xmformcycle_integration_mode
+ */
+enum IntegrationMode: int
 {
-    case Integrated = 'integrated';
-    case Iframe = 'iFrame';
-    case AjaxTypo3 = 'AJAX (TYPO3)';
-    case AjaxFormcycle = 'AJAX (FORMCYCLE)';
+    case Default = 0;
+    case Integrated = 1;
+    case AjaxTypo3 = 2;
+    case AjaxFormcycle = 3;
+    case Iframe = 4;
 
-    case Default = 'Default';
-
-    public static function fromDatabase($value): self
+    public static function fromDatabase(mixed $value): self
     {
-        return match ($value) {
-            1 => self::Integrated,
-            2 => self::AjaxTypo3,
-            3 => self::AjaxFormcycle,
-            4 => self::Iframe,
-            default => self::Default,
-        };
+        return is_numeric($value) ? self::tryFrom((int)$value) ?? self::Default : self::Default;
     }
 
-    public function forDatabase(): int
-    {
-        return match ($this) {
-            self::Integrated => 1,
-            self::AjaxTypo3 => 2,
-            self::AjaxFormcycle => 3,
-            self::Iframe => 4,
-            default => 0,
-        };
-    }
-
-    public static function fromSiteSettings($value): self
+    public static function fromSiteSettings(mixed $value): self
     {
         return match ($value) {
             'iframe' => self::Iframe,

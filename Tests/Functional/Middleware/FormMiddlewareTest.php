@@ -33,11 +33,11 @@ final class FormMiddlewareTest extends FunctionalTestCase
         $this->setUpFrontendRootPage(1, [
             'constants' => [
                 'EXT:fluid_styled_content/Configuration/TypoScript/constants.typoscript',
-                'EXT:xm_formcycle/Configuration/TypoScript/constants.typoscript',
+                'EXT:xm_formcycle/Configuration/Sets/Formcycle/constants.typoscript',
             ],
             'setup' => [
                 'EXT:fluid_styled_content/Configuration/TypoScript/setup.typoscript',
-                'EXT:xm_formcycle/Configuration/TypoScript/setup.typoscript',
+                'EXT:xm_formcycle/Configuration/Sets/Formcycle/setup.typoscript',
             ],
         ]);
         self::$formcycleRequests = [];
