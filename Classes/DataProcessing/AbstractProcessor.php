@@ -2,6 +2,7 @@
 
 namespace Xima\XmFormcycle\DataProcessing;
 
+use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use TYPO3\CMS\Frontend\ContentObject\DataProcessorInterface;
 use Xima\XmFormcycle\Dto\ElementSettings;
@@ -28,11 +29,11 @@ abstract class AbstractProcessor implements DataProcessorInterface
         // construct element settings
         $this->settings = ElementSettings::createFromContentElement($cObj);
 
-        // override form-id from request params
-        $params = $cObj->getRequest()->getAttribute('routing');
-        $formId = $params->get('xfc_form');
+        // in list display mode, the form selected via request parameter is shown
+        $pageArguments = $cObj->getRequest()->getAttribute('routing');
+        $formId = $pageArguments instanceof PageArguments ? $pageArguments->get('xfc_form') : null;
 
-        if (!empty($formId)) {
+        if ((int)($cObj->data['tx_xmformcycle_display_mode'] ?? 0) === 1 && !empty($formId)) {
             $this->settings->formId = (string)$formId;
         }
 
