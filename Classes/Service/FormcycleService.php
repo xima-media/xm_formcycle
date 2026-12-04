@@ -151,7 +151,9 @@ final readonly class FormcycleService
             } catch (InvalidArgumentException) {
                 throw new FormcycleConnectionException('Loading available forms: Invalid form in response of endpoint', 1709102526);
             }
-            $form['thumbnail'] = $this->embedThumbnail((string)($form['thumbnail'] ?? ''));
+            if (is_string($form['thumbnail'] ?? null)) {
+                $form['thumbnail'] = $this->embedThumbnail($form['thumbnail']);
+            }
         }
 
         return $forms;
