@@ -129,7 +129,7 @@ final readonly class FormcycleService
             );
         }
 
-        self::encodePreviewImages($forms);
+        $this->encodePreviewImages($forms);
 
         return $forms;
     }
@@ -143,7 +143,7 @@ final readonly class FormcycleService
         );
     }
 
-    private static function encodePreviewImages(array &$forms): void
+    private function encodePreviewImages(array &$forms): void
     {
         foreach ($forms as &$form) {
             $thumbnail = $form['thumbnail'] ?? '';
