@@ -55,7 +55,6 @@ No breaking changes: TypoScript paths, template variables of the single form mod
 
 ### Changed
 
-- PHPStan level 8 (was 5), without baseline entries
 - TYPO3 13.4 is required (`ext_emconf.php` previously allowed 13.0–13.5)
 - Better error handling in the backend preview; it no longer relies on an existing cache entry
 - `FormcycleService` and `FormcycleServiceFactory` get the `ConnectionPool` injected
