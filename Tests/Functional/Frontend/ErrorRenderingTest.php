@@ -26,7 +26,10 @@ final class ErrorRenderingTest extends FunctionalTestCase
     {
         parent::setUp();
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/content.csv');
-        $this->writeSiteConfiguration();
+        $this->writeSiteConfiguration([
+            'imports:',
+            '  - { resource: "EXT:xm_formcycle/Configuration/Sets/Formcycle/route-enhancers.yaml" }',
+        ]);
         GeneralUtility::writeFile(Environment::getConfigPath() . '/sites/main/settings.yaml', "formcycle:\n  url: ''\n");
         $this->setUpFrontendRootPage(1, [
             'constants' => [
