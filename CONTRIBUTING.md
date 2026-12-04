@@ -24,7 +24,7 @@ ddev restart
 
 Use the URL reported by `ddev describe`, with `/typo3/` for the backend. Logins: `admin` / `Passw0rd!` (administrator) and `editor` / `Passw0rd!` (editor group). Do not expose the demo publicly with these credentials.
 
-The demo site connects to the formcycle server configured in `Tests/Acceptance/Fixtures/sites/main/settings.yaml`.
+The demo site uses a mock formcycle server (`Tests/Fixtures/FormcycleMock`, served by DDEV under `/formcycle-mock/`) with three forms, so no formcycle account is needed. Its pages show each integration mode: `/integrated`, `/ajax-typo3`, `/ajax-formcycle` and `/iframe`. Functional tests use the same mock as HTTP client handler.
 
 ## Code analysis and linters
 

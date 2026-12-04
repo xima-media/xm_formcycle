@@ -1,3 +1,4 @@
 formcycle:
-  url: 'https://pro.form.cloud/formcycle/'
-  clientId: '2252'
+  # Mock formcycle server, see Tests/Fixtures/FormcycleMock
+  url: '%env(DDEV_PRIMARY_URL)%/formcycle-mock/'
+  clientId: 'mock-client'
