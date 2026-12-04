@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- TYPO3 14.3 support (TYPO3 13.4 stays supported)
+
 ## [10.1.0] - 2026-12-04
 
 No breaking changes: TypoScript paths, template variables of the single form mode, PHP classes and TCA fields of

@@ -20,11 +20,11 @@ them into your TYPO3 site.
 ## Requirements
 
 * formcycle version 8 + installed plugin `Formularliste`
-* TYPO3 13.4, PHP 8.2–8.4
+* TYPO3 13.4 or 14.3, PHP 8.2–8.4
 
 | Extension | TYPO3       | PHP     | Branch                                                      |
 |-----------|-------------|---------|-------------------------------------------------------------|
-| 11.x      | 13.4, 14.3  | 8.2+    | [`master`](https://github.com/xima-media/xm_formcycle)      |
+| 11.x      | 13.4, 14.3  | 8.2–8.4 | [`master`](https://github.com/xima-media/xm_formcycle)      |
 | 10.x      | 13.4        | 8.2–8.4 | [`10.x`](https://github.com/xima-media/xm_formcycle/tree/10.x) |
 | 9.x       | 11.5, 12.4  | 8.1+    | [`v12`](https://github.com/xima-media/xm_formcycle/tree/v12)  |
 
