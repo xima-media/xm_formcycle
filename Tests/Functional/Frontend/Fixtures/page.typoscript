@@ -1,0 +1,5 @@
+page = PAGE
+page.10 < styles.content.get
+
+# Override the integrated mode object by its 10.0 path
+tt_content.formcycle.20.1.templateRootPaths.10 = EXT:xm_formcycle/Tests/Functional/Frontend/Fixtures/Templates/

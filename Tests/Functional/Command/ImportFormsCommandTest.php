@@ -9,11 +9,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 use TYPO3\CMS\Core\Authentication\CommandLineUserAuthentication;
 use TYPO3\CMS\Core\Console\CommandRegistry;
 use TYPO3\CMS\Core\Core\Bootstrap;
-use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
-use Xima\XmFormcycle\Tests\Fixtures\FormcycleMock\FormcycleMock;
 use Xima\XmFormcycle\Tests\Functional\FormcycleMockTrait;
 
 final class ImportFormsCommandTest extends FunctionalTestCase
@@ -24,28 +21,15 @@ final class ImportFormsCommandTest extends FunctionalTestCase
         'typo3conf/ext/xm_formcycle',
     ];
 
+    protected array $configurationToUseInTestInstance = [
+        'HTTP' => ['handler' => ['formcycleMock' => [self::class, 'formcycleMockMiddleware']]],
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();
-        $this->mockFormcycleServer();
         $this->importCSVDataSet(__DIR__ . '/Fixtures/forms.csv');
-
-        $siteDirectory = Environment::getConfigPath() . '/sites/main';
-        GeneralUtility::mkdir_deep($siteDirectory);
-        GeneralUtility::writeFile($siteDirectory . '/config.yaml', implode("\n", [
-            'rootPageId: 1',
-            'base: /',
-            'dependencies:',
-            '  - xima/xm-formcycle',
-            'languages:',
-            '  - { languageId: 0, title: English, locale: en_US, base: / }',
-        ]));
-        GeneralUtility::writeFile($siteDirectory . '/settings.yaml', implode("\n", [
-            'formcycle:',
-            '  url: https://formcycle.example.org/formcycle/',
-            '  clientId: ' . FormcycleMock::CLIENT_ID,
-            '  storagePid: 2',
-        ]));
+        $this->writeSiteConfiguration();
     }
 
     public function testImportCreatesUpdatesAndDeletesForms(): void
