@@ -5,21 +5,22 @@ declare(strict_types=1);
 namespace Xima\XmFormcycle\Dto;
 
 /**
- * A formcycle form, as listed by the formcycle server or imported into tx_xmformcycle_domain_model_form
+ * A formcycle form, as listed by the formcycle server or imported into tx_xmformcycle_domain_model_form.
+ * Optional values are null if the source doesn't contain them, so an import keeps the stored value.
  */
 final readonly class Form
 {
     public function __construct(
         public int $id,
         public string $title,
-        public string $thumbnail = '',
-        public string $url = '',
+        public ?string $thumbnail = null,
+        public ?string $url = null,
         public int|string $group = 0,
-        public int $formId = 0,
-        public string $clientName = '',
-        public string $changeDate = '',
-        public string $fcDate = '',
-        public bool $online = true,
+        public ?int $formId = null,
+        public ?string $clientName = null,
+        public ?string $changeDate = null,
+        public ?string $fcDate = null,
+        public ?bool $online = null,
     ) {
     }
 
@@ -37,23 +38,23 @@ final readonly class Form
         return new self(
             id: (int)$data['id'],
             title: (string)$data['title'],
-            thumbnail: is_string($data['thumbnail'] ?? null) ? $data['thumbnail'] : '',
-            url: is_string($data['url'] ?? null) ? $data['url'] : '',
+            thumbnail: is_string($data['thumbnail'] ?? null) ? $data['thumbnail'] : null,
+            url: is_string($data['url'] ?? null) ? $data['url'] : null,
             group: is_int($group) || is_string($group) ? $group : 0,
-            formId: is_numeric($data['form_id'] ?? null) ? (int)$data['form_id'] : 0,
-            clientName: is_scalar($data['client_name'] ?? null) ? (string)$data['client_name'] : '',
-            changeDate: is_scalar($data['change_date'] ?? null) ? (string)$data['change_date'] : '',
-            fcDate: is_scalar($data['fc_date'] ?? null) ? (string)$data['fc_date'] : '',
-            online: (bool)($data['online'] ?? true),
+            formId: is_numeric($data['form_id'] ?? null) ? (int)$data['form_id'] : null,
+            clientName: is_scalar($data['client_name'] ?? null) ? (string)$data['client_name'] : null,
+            changeDate: is_scalar($data['change_date'] ?? null) ? (string)$data['change_date'] : null,
+            fcDate: is_scalar($data['fc_date'] ?? null) ? (string)$data['fc_date'] : null,
+            online: isset($data['online']) ? (bool)$data['online'] : null,
         );
     }
 
     /**
-     * @return array<string, int|string> columns of tx_xmformcycle_domain_model_form
+     * @return array<string, int|string> columns of tx_xmformcycle_domain_model_form, without the missing optional values
      */
     public function toRecord(): array
     {
-        return [
+        return array_filter([
             'id' => $this->id,
             'form_id' => $this->formId,
             'client_name' => $this->clientName,
@@ -62,7 +63,7 @@ final readonly class Form
             'url' => $this->url,
             'change_date' => $this->changeDate,
             'fc_date' => $this->fcDate,
-            'online' => (int)$this->online,
-        ];
+            'online' => $this->online === null ? null : (int)$this->online,
+        ], static fn (int|string|null $value): bool => $value !== null);
     }
 }
