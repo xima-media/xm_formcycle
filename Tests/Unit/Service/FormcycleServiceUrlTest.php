@@ -10,11 +10,12 @@ use TYPO3\CMS\Core\Site\Entity\SiteSettings;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 use Xima\XmFormcycle\Dto\ElementSettings;
 use Xima\XmFormcycle\Dto\IntegrationMode;
+use Xima\XmFormcycle\Service\FormcycleService;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 
 class FormcycleServiceUrlTest extends UnitTestCase
 {
-    private \Xima\XmFormcycle\Service\FormcycleService $subject;
+    private FormcycleService $subject;
 
     protected function setUp(): void
     {

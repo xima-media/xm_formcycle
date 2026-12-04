@@ -13,8 +13,6 @@ readonly dbName="db"
 readonly dbCredentials="-h${dbHost} -u${dbUser} -p${dbPassword}"
 readonly fixturePath="/var/www/html/Tests/Acceptance/Fixtures"
 readonly typo3Binary="/var/www/html/vendor/bin/typo3"
-readonly typo3cmsBinary="/var/www/html/vendor/bin/typo3cms"
-readonly typo3MainSitePath="/var/www/html/config/sites/main"
 
 function _progress() {
     printf "%s... " "$1"
@@ -41,25 +39,30 @@ export TYPO3_DB_DBNAME="$dbName"
 export TYPO3_SETUP_ADMIN_EMAIL=admin@example.com
 export TYPO3_SETUP_ADMIN_USERNAME=admin
 export TYPO3_SETUP_ADMIN_PASSWORD=Passw0rd!
-export TYPO3_SERVER_TYPE=apache
+export TYPO3_SERVER_TYPE=other
 export TYPO3_PROJECT_NAME="EXT:xm_formcycle"
 
 # Set up environment
 _progress "Setting up TYPO3 installation"
-    "$typo3Binary" setup --no-interaction --force --quiet
-    "$typo3Binary" configuration:set SYS/trustedHostsPattern ".*"
+"$typo3Binary" setup --no-interaction --force --quiet
+"$typo3Binary" configuration:set SYS/trustedHostsPattern ".*"
 _done
 
-# Import DB fixtures
+# Remove setup-created backend users to avoid duplicate fixture imports
+_progress "Reset backend users"
+    mysql -e "DELETE FROM be_users" $dbCredentials "$dbName"
+_done
+
+# Import DB fixtures (admin and editor with password Passw0rd!, pages, TypoScript)
 for file in "$fixturePath"/*.sql; do
     _progress "Importing DB fixture \"$(basename "$file")\""
     mysql $dbCredentials "$dbName" < "$file"
     _done
 done
 
-# Copy site settings
-_progress "Copying site settings"
-    mkdir -p $typo3MainSitePath
-    cp $fixturePath/sites/main/config.yaml $typo3MainSitePath/
-    cp $fixturePath/sites/main/settings.yaml $typo3MainSitePath/
+# Import site configuration fixtures
+_progress "Importing site configuration fixtures"
+mkdir -p /var/www/html/config/sites
+cp -r "$fixturePath/sites/." /var/www/html/config/sites/
+"$typo3Binary" cache:flush
 _done

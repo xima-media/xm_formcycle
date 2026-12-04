@@ -23,7 +23,7 @@ class FormcycleSelection extends AbstractFormElement
         );
 
         $view = GeneralUtility::makeInstance(StandaloneView::class);
-        $view->setTemplatePathAndFilename('EXT:xm_formcycle/Resources/Private/Templates/Backend/FormcycleSelection.html');
+        $view->getRenderingContext()->getTemplatePaths()->setTemplatePathAndFilename('EXT:xm_formcycle/Resources/Private/Templates/Backend/FormcycleSelection.html');
         $view->assign('itemFormElValue', $this->data['parameterArray']['itemFormElValue']);
 
         try {
