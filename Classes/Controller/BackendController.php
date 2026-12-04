@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Controller;
 
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -22,7 +24,7 @@ final readonly class BackendController
 
     public function reloadAvailableForms(ServerRequestInterface $request): ResponseInterface
     {
-        $pageUid = $request->getQueryParams()['pageUid'] ?? 0;
+        $pageUid = (int)($request->getQueryParams()['pageUid'] ?? 0);
         $this->formcycleServiceFactory->createFromPageUid($pageUid)->resetAvailableFormsCache();
 
         return $this->getAvailableForms($request);
@@ -30,7 +32,7 @@ final readonly class BackendController
 
     public function getAvailableForms(ServerRequestInterface $request): ResponseInterface
     {
-        $pageUid = $request->getQueryParams()['pageUid'] ?? 0;
+        $pageUid = (int)($request->getQueryParams()['pageUid'] ?? 0);
         $view = $this->viewFactory->create(new ViewFactoryData(
             templateRootPaths: ['EXT:xm_formcycle/Resources/Private/Templates/Backend/'],
             request: $request,

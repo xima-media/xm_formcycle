@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\DataProcessing;
 
 use Psr\Http\Message\ServerRequestInterface;
@@ -20,15 +22,21 @@ use Xima\XmFormcycle\Service\FormcycleServiceFactory;
  * needs for it: "list", "integrated" (form.html), "ajax" (ajax.url), "iframe" (iframe.url) or "error" (error).
  * Without "mode" the form could not be determined.
  */
-class FormcycleProcessor implements DataProcessorInterface
+final readonly class FormcycleProcessor implements DataProcessorInterface
 {
     public function __construct(
-        private readonly FormcycleServiceFactory $formcycleServiceFactory,
-        private readonly PageRenderer $pageRenderer,
-        private readonly RenderedIntegrationModes $renderedIntegrationModes,
+        private FormcycleServiceFactory $formcycleServiceFactory,
+        private PageRenderer $pageRenderer,
+        private RenderedIntegrationModes $renderedIntegrationModes,
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $contentObjectConfiguration
+     * @param array<string, mixed> $processorConfiguration
+     * @param array<string, mixed> $processedData
+     * @return array<string, mixed>
+     */
     public function process(
         ContentObjectRenderer $cObj,
         array $contentObjectConfiguration,
@@ -47,7 +55,7 @@ class FormcycleProcessor implements DataProcessorInterface
         }
 
         try {
-            $formcycleService = $this->formcycleServiceFactory->createFromPageUid($cObj->data['pid']);
+            $formcycleService = $this->formcycleServiceFactory->createFromPageUid((int)$cObj->data['pid']);
         } catch (FormcycleConfigurationException $e) {
             return $this->withError($processedData, 'configuration', (int)$e->getCode());
         } catch (\Exception $e) {
@@ -81,6 +89,10 @@ class FormcycleProcessor implements DataProcessorInterface
         return is_string($formId) && ElementSettings::isValidFormId($formId) ? $formId : '';
     }
 
+    /**
+     * @param array<string, mixed> $processedData
+     * @return array<string, mixed>
+     */
     private function processIntegrated(ElementSettings $settings, FormcycleService $formcycleService, array $processedData): array
     {
         if ($settings->loadFormcycleJquery) {
@@ -103,6 +115,10 @@ class FormcycleProcessor implements DataProcessorInterface
         return $processedData;
     }
 
+    /**
+     * @param array<string, mixed> $processedData
+     * @return array<string, mixed>
+     */
     private function processAjax(ElementSettings $settings, FormcycleService $formcycleService, array $processedData): array
     {
         if ($settings->loadFormcycleJquery) {
@@ -120,6 +136,10 @@ class FormcycleProcessor implements DataProcessorInterface
         return $processedData;
     }
 
+    /**
+     * @param array<string, mixed> $processedData
+     * @return array<string, mixed>
+     */
     private function processIframe(ElementSettings $settings, FormcycleService $formcycleService, array $processedData): array
     {
         $this->pageRenderer->addJsFooterFile('EXT:xm_formcycle/Resources/Public/JavaScript/Frontend/FormcycleIframe.js');
@@ -130,6 +150,10 @@ class FormcycleProcessor implements DataProcessorInterface
         return $processedData;
     }
 
+    /**
+     * @param array<string, mixed> $processedData
+     * @return array<string, mixed>
+     */
     private function withError(array $processedData, string $type, int $code): array
     {
         $processedData['mode'] = 'error';

@@ -70,7 +70,7 @@ final class FormcycleProcessorTest extends FunctionalTestCase
     }
 
     /**
-     * @return iterable<string, array{int, string, string}>
+     * @return iterable<string, array{int, string, non-empty-string}>
      */
     public static function modesWithUrlDataProvider(): iterable
     {
@@ -80,6 +80,9 @@ final class FormcycleProcessorTest extends FunctionalTestCase
         yield 'default, resolved by site setting' => [0, 'iframe', 'https://formcycle.example.org/formcycle/form/provide/101?'];
     }
 
+    /**
+     * @param non-empty-string $urlStart
+     */
     #[DataProvider('modesWithUrlDataProvider')]
     public function testModesWithUrlDoNotFetchTheForm(int $integrationMode, string $mode, string $urlStart): void
     {

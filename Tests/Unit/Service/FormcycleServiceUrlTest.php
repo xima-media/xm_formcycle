@@ -9,6 +9,7 @@ use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Settings\Settings;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteSettings;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 use Xima\XmFormcycle\Dto\ElementSettings;
 use Xima\XmFormcycle\Dto\IntegrationMode;
@@ -36,7 +37,7 @@ class FormcycleServiceUrlTest extends UnitTestCase
 
         $connectionPool = $this->createMock(ConnectionPool::class);
 
-        $factory = new FormcycleServiceFactory($cache, $connectionPool, $this->createMock(RequestFactory::class));
+        $factory = new FormcycleServiceFactory($cache, $connectionPool, $this->createMock(RequestFactory::class), $this->createMock(SiteFinder::class));
         $this->subject = $factory->createFromSite($site);
     }
 
@@ -84,6 +85,9 @@ class FormcycleServiceUrlTest extends UnitTestCase
         self::assertStringEndsNotWith('&', $url);
     }
 
+    /**
+     * @return iterable<string, array{string, IntegrationMode, string}>
+     */
     public static function formUrlDataProvider(): iterable
     {
         foreach (['../plugin', '42?foo=bar', 'abc', ''] as $formId) {

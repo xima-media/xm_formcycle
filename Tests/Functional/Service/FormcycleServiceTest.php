@@ -13,6 +13,7 @@ use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Settings\Settings;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteSettings;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 use Xima\XmFormcycle\Dto\ElementSettings;
 use Xima\XmFormcycle\Error\FormcycleConnectionException;
@@ -50,7 +51,7 @@ class FormcycleServiceTest extends FunctionalTestCase
             ]))
         );
 
-        $factory = new FormcycleServiceFactory($cache, $this->get(ConnectionPool::class), $this->get(RequestFactory::class));
+        $factory = new FormcycleServiceFactory($cache, $this->get(ConnectionPool::class), $this->get(RequestFactory::class), $this->get(SiteFinder::class));
 
         $this->subject = $factory->createFromSite($site);
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Form\Element;
 
 use TYPO3\CMS\Backend\Form\Element\AbstractFormElement;
@@ -13,13 +15,16 @@ use Xima\XmFormcycle\Error\FormcycleConfigurationException;
 use Xima\XmFormcycle\Error\FormcycleConnectionException;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 
-class FormcycleSelection extends AbstractFormElement
+final class FormcycleSelection extends AbstractFormElement
 {
     public function __construct(
         private readonly ViewFactoryInterface $viewFactory,
     ) {
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function render(): array
     {
         $fieldInformationResult = $this->renderFieldInformation();
@@ -41,7 +46,7 @@ class FormcycleSelection extends AbstractFormElement
             if (!$site instanceof NullSite) {
                 $fcService = $factory->createFromSite($site);
             } else {
-                $fcService = $factory->createFromPageUid($this->data['effectivePid'] ?? 0);
+                $fcService = $factory->createFromPageUid((int)($this->data['effectivePid'] ?? 0));
             }
             $view->assign('adminUrl', $fcService->getAdminUrl());
             if ($fcService->hasAvailableFormsCached()) {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Middleware;
 
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -8,15 +10,16 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use TYPO3\CMS\Core\Routing\PageArguments;
+use TYPO3\CMS\Core\Site\Entity\Site;
 use Xima\XmFormcycle\Dto\ElementSettings;
 use Xima\XmFormcycle\Error\FormcycleConnectionException;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 
-class FormMiddleware implements MiddlewareInterface
+final readonly class FormMiddleware implements MiddlewareInterface
 {
     public function __construct(
-        private readonly FormcycleServiceFactory $formcycleServiceFactory,
-        private readonly ResponseFactoryInterface $responseFactory
+        private FormcycleServiceFactory $formcycleServiceFactory,
+        private ResponseFactoryInterface $responseFactory
     ) {
     }
 
@@ -38,6 +41,9 @@ class FormMiddleware implements MiddlewareInterface
         $settings->formId = $formId;
 
         $site = $request->getAttribute('site');
+        if (!$site instanceof Site) {
+            return $this->responseFactory->createResponse(404);
+        }
         try {
             $html = $this->formcycleServiceFactory->createFromSite($site)->getFormHtml($settings);
         } catch (FormcycleConnectionException) {

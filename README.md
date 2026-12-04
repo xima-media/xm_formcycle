@@ -184,6 +184,8 @@ extension:
 * **Upgrade wizard:** the 9.x FlexForm migration wizard is removed; update from 9.x via 10.x.
 * **PHP API:** `FormcycleService` returns `Xima\XmFormcycle\Dto\Form` objects (`$form->title` instead of
   `$form['title']`); `getAvailableFormConfigurationByFormId($id)` becomes `getForm((int)$id)`.
+* **Final classes:** the extension's PHP classes are final; use TypoScript, templates, events or own data
+  processors instead of extending them.
 * **Template copies:** `Formcycle.html` renders by the `mode` variable (`list`, `integrated`, `ajax`, `iframe`,
   `error`). Copy the new template and re-apply your changes.
 

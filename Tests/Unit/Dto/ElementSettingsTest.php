@@ -23,6 +23,9 @@ class ElementSettingsTest extends UnitTestCase
         self::assertEquals(IntegrationMode::Default, $settings->integrationMode);
     }
 
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
     public static function formIdDataProvider(): iterable
     {
         yield 'positive integer' => ['101', true];
