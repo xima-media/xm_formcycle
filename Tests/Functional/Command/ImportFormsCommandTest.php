@@ -69,8 +69,8 @@ final class ImportFormsCommandTest extends FunctionalTestCase
         $commandTester->execute([]);
 
         $row = $this->get(ConnectionPool::class)->getConnectionForTable('tx_xmformcycle_domain_model_form')
-            ->select(['title', 'url'], 'tx_xmformcycle_domain_model_form', ['uid' => 1])
+            ->select(['title', 'url', 'form_id', 'online'], 'tx_xmformcycle_domain_model_form', ['uid' => 1])
             ->fetchAssociative();
-        self::assertSame(['title' => 'Contact', 'url' => 'https://forms.example.org/contact'], $row);
+        self::assertSame(['Contact', 'https://forms.example.org/contact', 1101, 0], [$row['title'] ?? null, $row['url'] ?? null, (int)($row['form_id'] ?? 0), (int)($row['online'] ?? -1)]);
     }
 }

@@ -27,7 +27,13 @@ class FormTest extends TestCase
 
         self::assertSame(101, $form->id);
         self::assertSame(0, $form->group);
+        self::assertSame(1101, $form->formId);
         self::assertSame([...$data, 'change_date' => '1767225600000', 'online' => 1], $form->toRecord());
+    }
+
+    public function testRecordOmitsMissingValues(): void
+    {
+        self::assertSame(['id' => 101, 'title' => 'Contact'], Form::fromArray(['id' => 101, 'title' => 'Contact'])->toRecord());
     }
 
     public function testFromArrayNeedsIdAndTitle(): void
