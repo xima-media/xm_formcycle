@@ -92,15 +92,15 @@ categories and form links.
 
 1. Create a folder for the form records and set its page id as `formcycle.storagePid`. As soon as it is set,
     the backend reads forms from this folder instead of the remote server.
-2. Import the forms of all sites with the site set:
+2. Import the forms of all sites with the site set. When updating from 10.0, run the database compare first, as
+    the form table is new in 10.1.
 
     ```bash
     vendor/bin/typo3 formcycle:import-forms
     ```
 
     The command creates new form records, updates changed ones and removes forms that no longer exist on the
-    formcycle server. Schedule it (cron or scheduler) to keep the records in sync. Run the database compare once
-    after updating to 10.1, as the form table is new.
+    formcycle server. Schedule it (cron or scheduler) to keep the records in sync.
 3. Assign system categories to the form records in the List module; the form list shows them.
 
 ### Form links
@@ -130,7 +130,8 @@ TCEMAIN.linkHandler.formcycleForm {
 
 The extension allows the formcycle URL in the frontend policy and adds `'unsafe-inline'` to `script-src` and
 `style-src-elem`, because formcycle forms bring inline scripts and styles. Browsers ignore `'unsafe-inline'` next to
-a nonce, so the nonce is removed from these two directives. Sources of other extensions are kept.
+a nonce or `'strict-dynamic'`, so these are removed from the two directives. Sources of other extensions are kept;
+hash sources added by other extensions also disable `'unsafe-inline'`.
 
 ## Headless
 
