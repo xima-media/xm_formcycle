@@ -101,7 +101,9 @@ final readonly class FormImportService
                 $uid = StringUtility::getUniqueId('NEW');
                 $importInfo['new']++;
             }
-            $data[self::TABLE_NAME][$uid] = [...$form->toRecord(), 'pid' => $storagePid];
+            // values the formcycle server doesn't send keep what editors entered
+            $record = array_filter($form->toRecord(), static fn(int|string $value): bool => $value !== '');
+            $data[self::TABLE_NAME][$uid] = [...$record, 'pid' => $storagePid];
         }
         $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start($data, []);
