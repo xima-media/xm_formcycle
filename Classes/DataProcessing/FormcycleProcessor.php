@@ -7,6 +7,7 @@ use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use TYPO3\CMS\Frontend\ContentObject\DataProcessorInterface;
+use Xima\XmFormcycle\ContentSecurityPolicy\RenderedIntegrationModes;
 use Xima\XmFormcycle\Dto\ElementSettings;
 use Xima\XmFormcycle\Dto\IntegrationMode;
 use Xima\XmFormcycle\Error\FormcycleConfigurationException;
@@ -24,6 +25,7 @@ class FormcycleProcessor implements DataProcessorInterface
     public function __construct(
         private readonly FormcycleServiceFactory $formcycleServiceFactory,
         private readonly PageRenderer $pageRenderer,
+        private readonly RenderedIntegrationModes $renderedIntegrationModes,
     ) {
     }
 
@@ -59,6 +61,7 @@ class FormcycleProcessor implements DataProcessorInterface
         if ($settings->integrationMode === IntegrationMode::Default) {
             $settings->integrationMode = $formcycleService->getDefaultIntegrationMode();
         }
+        $this->renderedIntegrationModes->add($settings->integrationMode);
 
         return match ($settings->integrationMode) {
             IntegrationMode::AjaxTypo3, IntegrationMode::AjaxFormcycle => $this->processAjax($settings, $formcycleService, $processedData),

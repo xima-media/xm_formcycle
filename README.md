@@ -127,10 +127,18 @@ TCEMAIN.linkHandler.formcycleForm {
 
 ## Content Security Policy
 
-The extension allows the formcycle URL in the frontend policy and adds `'unsafe-inline'` to `script-src` and
-`style-src-elem`, because formcycle forms bring inline scripts and styles. Browsers ignore `'unsafe-inline'` next to
-a nonce or `'strict-dynamic'`, so these are removed from the two directives. Sources of other extensions are kept;
-hash sources added by other extensions also disable `'unsafe-inline'`.
+The extension changes the frontend policy only on pages that render a formcycle element, depending on its
+integration mode:
+
+| Integration mode         | Policy changes                                                                                     |
+|--------------------------|----------------------------------------------------------------------------------------------------|
+| iFrame                   | formcycle URL in `frame-src`                                                                       |
+| Integrated, AJAX (both)  | formcycle URL in `connect-src`, `style-src`, `style-src-elem`, `font-src`; `'unsafe-inline'` in `script-src` and `style-src-elem` |
+
+Integrated and AJAX forms are formcycle HTML with inline scripts and styles without a nonce, so they need
+`'unsafe-inline'`. Browsers ignore `'unsafe-inline'` next to a nonce or `'strict-dynamic'`, so these are removed from
+the two directives on such pages. Sources of other extensions are kept; hash sources added by other extensions also
+disable `'unsafe-inline'`. Use the iFrame mode to keep a strict, nonce-based policy.
 
 ## Headless
 
@@ -153,7 +161,8 @@ plugin.tx_xmformcycle {
 }
 ```
 
-`tt_content.formcycle.10` renders every formcycle element (uncached). Its data processor `formcycle` assigns `mode`
+`tt_content.formcycle.20.10` (FLUIDTEMPLATE, uncached) renders every formcycle element; `tt_content.formcycle.10`
+registers the element for the Content-Security-Policy. The data processor `formcycle` assigns `mode`
 (`list`, `integrated`, `ajax`, `iframe` or `error`) and the data for it; the template switches on `mode`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the local DDEV setup and tests.
@@ -164,7 +173,7 @@ Version 11 adds TYPO3 14.3 and cleans up the frontend rendering. Check the follo
 extension:
 
 * **TypoScript:** one object renders all formcycle elements. Move overrides of `tt_content.formcycle.<10–60>.1.*`
-  (e.g. `tt_content.formcycle.20.1.templateRootPaths.10`) to `tt_content.formcycle.10.*`, or better use the
+  (e.g. `tt_content.formcycle.20.1.templateRootPaths.10`) to `tt_content.formcycle.20.10.*`, or better use the
   `plugin.tx_xmformcycle.view` constants.
 * **Data processors:** `AjaxProcessor`, `IntegratedProcessor`, `iFrameProcessor` and `AbstractProcessor` are
   replaced by `Xima\XmFormcycle\DataProcessing\FormcycleProcessor` (identifier `formcycle`).

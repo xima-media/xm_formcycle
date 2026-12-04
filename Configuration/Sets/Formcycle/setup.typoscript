@@ -1,29 +1,36 @@
-# Uncached, as integrated forms carry request specific data (e.g. session tokens of the formcycle server)
-tt_content.formcycle = COA_INT
-tt_content.formcycle.10 =< lib.contentElement
-tt_content.formcycle.10 {
-  templateRootPaths.1 = EXT:xm_formcycle/Resources/Private/Templates/
-  templateRootPaths.2 = {$plugin.tx_xmformcycle.view.templateRootPath}
-  partialRootPaths.1 = EXT:xm_formcycle/Resources/Private/Partials/
-  partialRootPaths.2 = {$plugin.tx_xmformcycle.view.partialRootPath}
-  layoutRootPaths.1 = EXT:xm_formcycle/Resources/Private/Layouts/
-  layoutRootPaths.2 = {$plugin.tx_xmformcycle.view.layoutRootPath}
-  templateName = Formcycle
-  dataProcessing {
-    10 = formcycle
+tt_content.formcycle = COA
+tt_content.formcycle {
+  # registers the integration mode for the Content-Security-Policy, also on cached pages
+  10 = USER
+  10.userFunc = Xima\XmFormcycle\ContentSecurityPolicy\RenderedIntegrationModes->addContentElement
 
-    # imported forms for the list display mode
-    20 = database-query
-    20 {
-      if.isTrue.field = tx_xmformcycle_display_mode
-      as = forms
-      table = tx_xmformcycle_domain_model_form
-      pidInList = {$formcycle.storagePid}
-      dataProcessing.10 = record-transformation
+  # uncached, as integrated forms carry request specific data (e.g. session tokens of the formcycle server)
+  20 = COA_INT
+  20.10 =< lib.contentElement
+  20.10 {
+    templateRootPaths.1 = EXT:xm_formcycle/Resources/Private/Templates/
+    templateRootPaths.2 = {$plugin.tx_xmformcycle.view.templateRootPath}
+    partialRootPaths.1 = EXT:xm_formcycle/Resources/Private/Partials/
+    partialRootPaths.2 = {$plugin.tx_xmformcycle.view.partialRootPath}
+    layoutRootPaths.1 = EXT:xm_formcycle/Resources/Private/Layouts/
+    layoutRootPaths.2 = {$plugin.tx_xmformcycle.view.layoutRootPath}
+    templateName = Formcycle
+    dataProcessing {
+      10 = formcycle
+
+      # imported forms for the list display mode
+      20 = database-query
+      20 {
+        if.isTrue.field = tx_xmformcycle_display_mode
+        as = forms
+        table = tx_xmformcycle_domain_model_form
+        pidInList = {$formcycle.storagePid}
+        dataProcessing.10 = record-transformation
+      }
+
+      30 = site
+      30.as = site
     }
-
-    30 = site
-    30.as = site
   }
 }
 

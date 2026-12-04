@@ -46,6 +46,7 @@ export TYPO3_PROJECT_NAME="EXT:xm_formcycle"
 _progress "Setting up TYPO3 installation"
 "$typo3Binary" setup --no-interaction --force --quiet
 "$typo3Binary" configuration:set SYS/trustedHostsPattern ".*"
+"$typo3Binary" configuration:set SYS/features/security.frontend.enforceContentSecurityPolicy 1
 _done
 
 # Remove setup-created backend users to avoid duplicate fixture imports
