@@ -2,6 +2,7 @@
 
 namespace Xima\XmFormcycle\Dto;
 
+use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use TYPO3\CMS\Frontend\ContentObject\Exception\ContentRenderingException;
 
@@ -22,6 +23,11 @@ class ElementSettings
     public string $additionalParameters = '';
 
     public string $language = '';
+
+    public static function isValidFormId(string $formId): bool
+    {
+        return MathUtility::canBeInterpretedAsInteger($formId) && (int)$formId > 0;
+    }
 
     public static function createFromContentElement(
         ContentObjectRenderer $cObj,

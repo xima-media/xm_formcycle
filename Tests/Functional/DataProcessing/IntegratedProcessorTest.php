@@ -6,6 +6,7 @@ namespace Xima\XmFormcycle\Tests\Functional\DataProcessing;
 
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -48,5 +49,27 @@ final class IntegratedProcessorTest extends FunctionalTestCase
         $processedData = $this->get(IntegratedProcessor::class)->process($cObj, [], [], []);
 
         self::assertStringContainsString('data-form-id="101"', $processedData['form']['html']);
+    }
+
+    public function testIgnoresInvalidFormIdOfRequest(): void
+    {
+        self::$formcycleRequests = [];
+        $request = (new ServerRequest('http://localhost/'))
+            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE)
+            ->withAttribute('routing', new PageArguments(4, '0', ['xfc_form' => '../plugin']));
+        $cObj = GeneralUtility::makeInstance(ContentObjectRenderer::class);
+        $cObj->setRequest($request);
+        $cObj->start([
+            'uid' => 2,
+            'pid' => 4,
+            'tx_xmformcycle_form_id' => '',
+            'tx_xmformcycle_integration_mode' => 1,
+            'tx_xmformcycle_display_mode' => 1,
+        ], 'tt_content');
+
+        $processedData = $this->get(IntegratedProcessor::class)->process($cObj, [], [], []);
+
+        self::assertArrayNotHasKey('form', $processedData);
+        self::assertSame([], self::$formcycleRequests);
     }
 }

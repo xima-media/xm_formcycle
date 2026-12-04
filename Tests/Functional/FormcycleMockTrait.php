@@ -20,9 +20,15 @@ use Xima\XmFormcycle\Tests\Fixtures\FormcycleMock\FormcycleMock;
  */
 trait FormcycleMockTrait
 {
+    /**
+     * @var string[] URLs the TYPO3 HTTP client requested from the mock server
+     */
+    protected static array $formcycleRequests = [];
+
     public static function formcycleMockMiddleware(): callable
     {
         return static function (RequestInterface $request): PromiseInterface {
+            self::$formcycleRequests[] = (string)$request->getUri();
             parse_str($request->getUri()->getQuery(), $query);
             $response = FormcycleMock::respond((string)$request->getUri()->withQuery(''), $query);
 

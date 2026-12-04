@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+- Only positive integer form ids reach the formcycle server: the AJAX endpoint (`type=1464705954`) answers any other `formId` with HTTP 400, the `xfc_form` argument is ignored if invalid, and content elements with an invalid form id show the "form not found" message
+
 ## [10.1.0] - 2026-12-04
 
 No breaking changes: TypoScript paths, template variables of the single form mode, PHP classes and TCA fields of
