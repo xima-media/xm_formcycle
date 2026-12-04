@@ -22,6 +22,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - TYPO3 14.3 support (TYPO3 13.4 stays supported)
+- Filter field in the backend form selection (by form title)
 - Frontend states: configuration and connection errors, a loading text and a failure message for AJAX forms, an empty-list message in list mode and in the backend form selection
 
 ### Changed

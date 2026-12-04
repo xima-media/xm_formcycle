@@ -78,6 +78,14 @@
 				<source>Ungrouped</source>
 				<target>Nicht gruppiert</target>
 			</trans-unit>
+			<trans-unit id="filter.placeholder">
+				<source>Filter forms by title</source>
+				<target>Formulare nach Titel filtern</target>
+			</trans-unit>
+			<trans-unit id="filter.empty">
+				<source>No form matches the filter.</source>
+				<target>Kein Formular passt zum Filter.</target>
+			</trans-unit>
 			<trans-unit id="button.reload">
 				<source>Reload</source>
 				<target>Neu laden</target>

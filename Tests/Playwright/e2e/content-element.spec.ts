@@ -80,4 +80,23 @@ test.describe('Formcycle content element', () => {
     await expect(contentFrame.locator('#xm-available-forms-wrapper')).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test('filters the available forms by title', async ({ page }) => {
+    const { wizard, contentFrame } = await openContentWizard(page);
+    await wizard.locator('button[data-identifier="forms_formcycle"]').click();
+    await contentFrame.getByText('Formcycle', { exact: true }).first().click();
+    const cards = contentFrame.locator('#xm-available-forms-wrapper .card');
+    await expect(cards).toHaveCount(3);
+
+    await contentFrame.locator('#xm-formcycle-filter').fill('news');
+    await expect(cards.filter({ visible: true })).toHaveCount(1);
+    await expect(cards.filter({ visible: true })).toContainText('Newsletter');
+
+    await contentFrame.locator('#xm-formcycle-filter').fill('no such form');
+    await expect(cards.filter({ visible: true })).toHaveCount(0);
+    await expect(contentFrame.locator('#xm-formcycle-filter-empty')).toBeVisible();
+
+    await contentFrame.locator('#xm-formcycle-filter').fill('');
+    await expect(cards.filter({ visible: true })).toHaveCount(3);
+  });
 });

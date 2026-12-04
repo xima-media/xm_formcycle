@@ -60,6 +60,12 @@
 			<trans-unit id="defaultGroupNames.0">
 				<source>Ungrouped</source>
 			</trans-unit>
+			<trans-unit id="filter.placeholder">
+				<source>Filter forms by title</source>
+			</trans-unit>
+			<trans-unit id="filter.empty">
+				<source>No form matches the filter.</source>
+			</trans-unit>
 			<trans-unit id="button.reload">
 				<source>Reload</source>
 			</trans-unit>

@@ -27,9 +27,12 @@
 </div>
 
 <f:if condition="{forms} && !{errorCode}">
+    <div class="mb-3">
+        <input type="search" id="xm-formcycle-filter" class="form-control" placeholder="{f:translate(key: 'filter.placeholder', extensionName: 'XmFormcycle')}" aria-label="{f:translate(key: 'filter.placeholder', extensionName: 'XmFormcycle')}" />
+    </div>
     <div id="xm-available-forms-wrapper">
         <f:for each="{forms}" as="group" key="groupName">
-            <div>
+            <div class="xm-form-group">
                 <h4>
                     <f:translate extensionName="XmFormcycle" key="defaultGroupNames.{groupName}">{groupName}</f:translate>
                 </h4>
@@ -47,6 +50,7 @@
                 </div>
             </div>
         </f:for>
+        <p id="xm-formcycle-filter-empty" class="hidden">{f:translate(key: 'filter.empty', extensionName: 'XmFormcycle')}</p>
     </div>
 </f:if>
 
