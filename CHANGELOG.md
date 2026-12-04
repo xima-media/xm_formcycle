@@ -23,6 +23,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- "The requested form could not be found" no longer shows next to AJAX and iFrame forms
 - Missing `Form.svg` icon of the form record
 - Form import skips sites without formcycle configuration
 - Form list respects the configured storage page
