@@ -54,6 +54,8 @@ export default class FormcycleSelectionElement {
       })
     })
 
+    document.querySelector('#xm-formcycle-filter')?.addEventListener('input', e => this.filterForms(e.currentTarget.value))
+
     const loadingSpinner = document.querySelector('#xm-loading-spinner')
     const reloadButton = document.querySelector('#xm-reload-available-forms')
     const formsWrapper = document.querySelector('#xm-available-forms-wrapper')
@@ -66,5 +68,21 @@ export default class FormcycleSelectionElement {
         this.loadForms(TYPO3.settings.ajaxUrls.xm_formcycle_form_reload)
       })
     }
+  }
+
+  filterForms(query) {
+    const search = query.trim().toLowerCase()
+    let visibleForms = 0
+    document.querySelectorAll('#xm-available-forms-wrapper .xm-form-group').forEach(group => {
+      let visibleFormsInGroup = 0
+      group.querySelectorAll('.card').forEach(card => {
+        const matches = card.querySelector('.card-title').textContent.toLowerCase().includes(search)
+        card.classList.toggle('hidden', !matches)
+        visibleFormsInGroup += matches ? 1 : 0
+      })
+      group.classList.toggle('hidden', visibleFormsInGroup === 0)
+      visibleForms += visibleFormsInGroup
+    })
+    document.querySelector('#xm-formcycle-filter-empty')?.classList.toggle('hidden', visibleForms > 0)
   }
 }
