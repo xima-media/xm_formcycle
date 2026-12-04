@@ -91,16 +91,16 @@ import the forms into TYPO3 records. This avoids remote calls in the backend and
 categories and form links.
 
 1. Create a folder for the form records and set its page id as `formcycle.storagePid`. As soon as it is set,
-   the backend reads forms from this folder instead of the remote server.
+    the backend reads forms from this folder instead of the remote server.
 2. Import the forms of all sites with the site set:
 
-   ```bash
-   vendor/bin/typo3 formcycle:import-forms
-   ```
+    ```bash
+    vendor/bin/typo3 formcycle:import-forms
+    ```
 
-   The command creates new form records, updates changed ones and removes forms that no longer exist on the
-   formcycle server. Schedule it (cron or scheduler) to keep the records in sync. Run the database compare once
-   after updating to 10.1, as the form table is new.
+    The command creates new form records, updates changed ones and removes forms that no longer exist on the
+    formcycle server. Schedule it (cron or scheduler) to keep the records in sync. Run the database compare once
+    after updating to 10.1, as the form table is new.
 3. Assign system categories to the form records in the List module; the form list shows them.
 
 ### Form links
