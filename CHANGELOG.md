@@ -21,6 +21,7 @@ All notable changes to this project are documented in this file. The format foll
 - Better error handling in the backend preview; it no longer relies on an existing cache entry
 - `FormcycleService` and `FormcycleServiceFactory` get the `ConnectionPool` injected
 - Security contact points to the TYPO3 Security Team
+- README describes the 10.x configuration, form import, form links, CSP handling and the headless limitation; the TYPO3 v11/v12 section is replaced by a version table
 
 ### Fixed
 
