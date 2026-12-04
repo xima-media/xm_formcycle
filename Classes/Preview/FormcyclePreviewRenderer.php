@@ -47,8 +47,8 @@ class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
                 return $this->linkEditContent($content, $record);
             }
 
-            if ($form->thumbnail !== '') {
-                $content .= '<span class="d-inline-block mb-2" style="background-color:#ededed"><img width="200" alt="Formcycle form preview" src="' . htmlspecialchars($form->thumbnail) . '" /></span><br />';
+            if ((string)$form->thumbnail !== '') {
+                $content .= '<span class="d-inline-block mb-2" style="background-color:#ededed"><img width="200" alt="Formcycle form preview" src="' . htmlspecialchars((string)$form->thumbnail) . '" /></span><br />';
             }
 
             $content .= htmlspecialchars($form->title);
