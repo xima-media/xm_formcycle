@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\ContentSecurityPolicy;
 
 use Psr\Http\Message\ServerRequestInterface;

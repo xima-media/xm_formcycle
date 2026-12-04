@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Service;
 
 use Doctrine\DBAL\ParameterType;
@@ -20,6 +22,9 @@ final readonly class FormImportService
     {
     }
 
+    /**
+     * @return array<string, array{success: bool, errors: array<int|string, mixed>, new: int, updated: int, deleted: int}> import result per site identifier
+     */
     public function import(): array
     {
         $sites = $this->siteFinder->getAllSites();
@@ -35,6 +40,9 @@ final readonly class FormImportService
         return $returnInfo;
     }
 
+    /**
+     * @return array{success: bool, errors: array<int|string, mixed>, new: int, updated: int, deleted: int}
+     */
     public function importForSite(Site $site): array
     {
         $importInfo = [

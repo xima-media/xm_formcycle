@@ -64,6 +64,9 @@ final class FormMiddlewareTest extends FunctionalTestCase
         self::assertSame(404, $response->getStatusCode());
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function invalidFormIdDataProvider(): iterable
     {
         yield 'missing' => [''];

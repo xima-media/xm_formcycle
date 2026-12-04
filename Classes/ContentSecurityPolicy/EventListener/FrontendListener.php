@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\ContentSecurityPolicy\EventListener;
 
 use TYPO3\CMS\Core\Security\ContentSecurityPolicy\Directive;

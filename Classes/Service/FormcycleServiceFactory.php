@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Service;
 
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
@@ -8,7 +10,6 @@ use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use Xima\XmFormcycle\Error\FormcycleConfigurationException;
 
 final readonly class FormcycleServiceFactory
@@ -17,6 +18,7 @@ final readonly class FormcycleServiceFactory
         private FrontendInterface $cache,
         private ConnectionPool $connectionPool,
         private RequestFactory $requestFactory,
+        private SiteFinder $siteFinder,
     ) {
     }
 
@@ -24,11 +26,9 @@ final readonly class FormcycleServiceFactory
     * @throws SiteNotFoundException
     * @throws FormcycleConfigurationException
     */
-    public function createFromPageUid(mixed $pageUid): FormcycleService
+    public function createFromPageUid(int $pageUid): FormcycleService
     {
-        $siteFinder = GeneralUtility::makeInstance(SiteFinder::class);
-        $site = $siteFinder->getSiteByPageId($pageUid);
-        return $this->createFromSite($site);
+        return $this->createFromSite($this->siteFinder->getSiteByPageId($pageUid));
     }
 
     /**

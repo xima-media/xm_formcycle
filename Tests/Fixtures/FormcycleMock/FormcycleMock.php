@@ -16,6 +16,10 @@ final class FormcycleMock
      * @param string $url requested URL without query string
      * @return array{status: int, contentType: string, body: string}
      */
+    /**
+     * @param array<int|string, mixed> $query
+     * @return array{status: int, contentType: string, body: string}
+     */
     public static function respond(string $url, array $query): array
     {
         if (preg_match('#^(.*/)plugin$#', $url, $matches) && ($query['name'] ?? '') === 'FormListJson') {
@@ -37,11 +41,17 @@ final class FormcycleMock
         return self::response(404, 'text/plain', 'Unknown formcycle mock endpoint');
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     public static function forms(): array
     {
         return json_decode((string)file_get_contents(__DIR__ . '/forms.json'), true, 512, JSON_THROW_ON_ERROR);
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     private static function findForm(int $id): ?array
     {
         foreach (self::forms() as $form) {
@@ -52,6 +62,10 @@ final class FormcycleMock
         return null;
     }
 
+    /**
+     * @param array<string, mixed> $form
+     * @param array<int|string, mixed> $query
+     */
     private static function formHtml(array $form, array $query): string
     {
         // like real formcycle forms: inline style and script, which need 'unsafe-inline' in the page policy

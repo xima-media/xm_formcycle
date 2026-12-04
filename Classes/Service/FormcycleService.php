@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Service;
 
 use Doctrine\DBAL\ParameterType;
@@ -219,6 +221,9 @@ final readonly class FormcycleService
         return $url . '?' . http_build_query($params);
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     private function getCommonQueryParams(ElementSettings $settings): array
     {
         $params = [
@@ -249,7 +254,7 @@ final readonly class FormcycleService
         return $params;
     }
 
-    protected function generateAbsoluteUri(int $pageUid, string $language): string
+    private function generateAbsoluteUri(int $pageUid, string $language): string
     {
         $uri = $this->site->getRouter()->generateUri(
             $pageUid,

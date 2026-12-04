@@ -16,6 +16,7 @@ All notable changes to this project are documented in this file. The format foll
 - Upgrade wizard `xmFormcycle_flexformMigration` (9.x FlexForms → 10.x fields) removed: update from 9.x via 10.x
 - `ext_tables.sql` only defines columns TYPO3 can't derive from TCA; run the database compare (column types of integration mode and jQuery checkboxes change, no data loss)
 - Content-Security-Policy: only pages with a formcycle element get a relaxed frontend policy, depending on the integration mode (iFrame: `frame-src` only; integrated/AJAX: `'unsafe-inline'` as before). `Configuration/ContentSecurityPolicies.php` is removed
+- All PHP classes use `declare(strict_types=1)` and native types. Final now: `FormcycleProcessor`, `FormMiddleware`, `FormcycleSelection`, `FormcyclePreviewRenderer`, `ElementSettings`, `FormcycleConfigurationException`, `FormcycleConnectionException`. `FormcycleServiceFactory::createFromPageUid()` takes an `int` and gets `SiteFinder` injected
 - `FormcycleService::getFormHtml()` throws `FormcycleConnectionException` if the formcycle server fails (it returns an empty string only for unknown forms)
 - `Formcycle.html` switches the rendered markup on the new `mode` variable (`list`, `integrated`, `ajax`, `iframe`, `error`; none if the form can't be determined); copies of the template need the same switch
 
@@ -27,6 +28,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- PHPStan level 8 (was 5), without baseline entries
 - Requests to the formcycle server use TYPO3's HTTP client (proxy and TLS settings of `$GLOBALS['TYPO3_CONF_VARS']['HTTP']` apply) with a 10 second timeout
 - Integrated mode shows a connection error if the formcycle server fails; the AJAX (TYPO3) endpoint answers 404 for unknown forms and 502 if the server fails, so the AJAX failure message appears
 - The backend form selection shows connection errors after reloading and reads imported forms without a loading step

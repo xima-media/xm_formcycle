@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Preview;
 
 use TYPO3\CMS\Backend\Preview\StandardContentPreviewRenderer;
@@ -10,7 +12,7 @@ use Xima\XmFormcycle\Error\FormcycleConnectionException;
 use Xima\XmFormcycle\Service\FormcycleService;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 
-class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
+final class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
 {
     public function renderPageModulePreviewContent(GridColumnItem $item): string
     {
@@ -30,7 +32,7 @@ class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
 
         try {
             /** @var FormcycleService $formcycleService */
-            $formcycleService = GeneralUtility::makeInstance(FormcycleServiceFactory::class)->createFromPageUid($row['pid']);
+            $formcycleService = GeneralUtility::makeInstance(FormcycleServiceFactory::class)->createFromPageUid((int)$row['pid']);
         } catch (\Exception) {
             $content = 'Formcycle extension configuration error';
             return $this->linkEditContent($content, $record);
@@ -77,6 +79,10 @@ class FormcyclePreviewRenderer extends StandardContentPreviewRenderer
 
     /**
      * GridColumnItem::getRecord() returns the database row in TYPO3 13 and a record object in TYPO3 14.
+     */
+    /**
+     * @param array<string, mixed>|RecordInterface $record
+     * @return array<string, mixed>
      */
     private function getDatabaseRow(array|RecordInterface $record): array
     {

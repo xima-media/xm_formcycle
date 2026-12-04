@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Dto;
 
+use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
-use TYPO3\CMS\Frontend\ContentObject\Exception\ContentRenderingException;
 
-class ElementSettings
+final class ElementSettings
 {
     public int $successPid = 0;
 
@@ -14,7 +16,7 @@ class ElementSettings
 
     public string $formId = '';
 
-    public IntegrationMode $integrationMode;
+    public IntegrationMode $integrationMode = IntegrationMode::Default;
 
     public bool $loadFormcycleJquery = true;
 
@@ -33,18 +35,18 @@ class ElementSettings
         ContentObjectRenderer $cObj,
     ): self {
         $settings = new self();
-        $settings->formId = $cObj->data['tx_xmformcycle_form_id'] ?? '';
+        $settings->formId = (string)($cObj->data['tx_xmformcycle_form_id'] ?? '');
 
-        try {
-            $settings->language = (string)$cObj->getRequest()->getAttribute('language')->getLocale();
-        } catch (\Error|ContentRenderingException) {
+        $language = $cObj->getRequest()->getAttribute('language');
+        if ($language instanceof SiteLanguage) {
+            $settings->language = (string)$language->getLocale();
         }
 
-        $settings->successPid = $cObj->data['tx_xmformcycle_redirect_success'] ?? 0;
-        $settings->errorPid = $cObj->data['tx_xmformcycle_redirect_error'] ?? 0;
+        $settings->successPid = (int)($cObj->data['tx_xmformcycle_redirect_success'] ?? 0);
+        $settings->errorPid = (int)($cObj->data['tx_xmformcycle_redirect_error'] ?? 0);
         $settings->loadFormcycleJquery = (bool)($cObj->data['tx_xmformcycle_is_jquery'] ?? 1);
         $settings->loadFormcycleJqueryUi = (bool)($cObj->data['tx_xmformcycle_is_jquery_ui'] ?? 1);
-        $settings->additionalParameters = $cObj->data['tx_xmformcycle_additional_params'] ?? '';
+        $settings->additionalParameters = (string)($cObj->data['tx_xmformcycle_additional_params'] ?? '');
         $settings->integrationMode = IntegrationMode::fromDatabase($cObj->data['tx_xmformcycle_integration_mode'] ?? 0);
 
         return $settings;
