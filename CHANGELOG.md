@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - TYPO3 14.3 support (TYPO3 13.4 stays supported)
+
 ### Security
 
 - Only positive integer form ids reach the formcycle server: the AJAX endpoint (`type=1464705954`) answers any other `formId` with HTTP 400, the `xfc_form` argument is ignored if invalid, and content elements with an invalid form id show the "form not found" message
