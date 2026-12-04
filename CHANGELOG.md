@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [10.1.0] - unreleased
+
+No breaking changes: TypoScript paths, template variables of the single form mode, PHP classes and TCA fields of
+10.0 keep working. New database table, so run the database compare after updating.
+
 ### Added
 
 - Form records (`tx_xmformcycle_domain_model_form`) with categories, filled by an import command from the formcycle server. Run the database compare after updating
@@ -121,7 +126,8 @@ All notable changes to this project are documented in this file. The format foll
 
 Older releases are listed on the [GitHub releases page](https://github.com/xima-media/xm_formcycle/releases) and in the [tags](https://github.com/xima-media/xm_formcycle/tags).
 
-[Unreleased]: https://github.com/xima-media/xm_formcycle/compare/10.0.3...HEAD
+[Unreleased]: https://github.com/xima-media/xm_formcycle/compare/10.1.0...HEAD
+[10.1.0]: https://github.com/xima-media/xm_formcycle/compare/10.0.3...10.1.0
 [10.0.3]: https://github.com/xima-media/xm_formcycle/compare/10.0.2...10.0.3
 [10.0.2]: https://github.com/xima-media/xm_formcycle/compare/10.0.1...10.0.2
 [10.0.1]: https://github.com/xima-media/xm_formcycle/compare/10.0.0...10.0.1
