@@ -46,4 +46,15 @@ test.describe('Formcycle frontend output', () => {
     await expect(page.frameLocator('iframe.xm-formcycle-iframe').locator('form.xfc-mock-form[data-form-id="101"]')).toBeVisible();
     await expect(page.locator('.ce-formcycle')).not.toContainText(NOT_FOUND_MESSAGE);
   });
+
+  test('iFrame mode only accepts height messages of the form iframe', async ({ page }) => {
+    await page.goto('/iframe');
+
+    const iframe = page.locator('iframe.xm-formcycle-iframe');
+    await expect(iframe).toHaveCSS('height', '321px');
+
+    await page.evaluate(() => window.postMessage({ url: document.querySelector('iframe.xm-formcycle-iframe')?.getAttribute('src'), height: 999 }, '*'));
+    await page.waitForTimeout(200);
+    await expect(iframe).toHaveCSS('height', '321px');
+  });
 });

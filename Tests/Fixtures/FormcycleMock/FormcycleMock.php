@@ -54,8 +54,12 @@ final class FormcycleMock
 
     private static function formHtml(array $form, array $query): string
     {
+        // like real formcycle forms: inline style and script, which need 'unsafe-inline' in the page policy
         return sprintf(
-            '<form class="xfc-mock-form" data-form-id="%d" data-lang="%s"><h2>%s</h2><label>Name <input name="name"></label><button type="submit">Send</button></form>',
+            '<form class="xfc-mock-form" data-form-id="%d" data-lang="%s"><h2>%s</h2><label>Name <input name="name"></label><button type="submit">Send</button></form>'
+            . '<style>.xfc-mock-form { display: block; }</style>'
+            . '<script>document.querySelectorAll(".xfc-mock-form").forEach((form) => { form.dataset.scriptExecuted = "1"; });'
+            . 'if (window.parent !== window) { window.parent.postMessage({ url: location.href, height: 321 }, "*"); }</script>',
             $form['id'],
             htmlspecialchars((string)($query['lang'] ?? ''), ENT_QUOTES),
             htmlspecialchars($form['title'], ENT_QUOTES),
