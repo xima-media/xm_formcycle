@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Xima\XmFormcycle\Tests\Unit\Form\Element;
 
 use PHPUnit\Framework\TestCase;

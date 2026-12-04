@@ -17,12 +17,9 @@ async function login(page: Page): Promise<void> {
 * so the wizard contents are reachable through a normal locator.
 */
 async function openContentWizard(page: Page): Promise<{ wizard: ReturnType<Page['locator']>; contentFrame: FrameLocator }> {
-  // Open the Page module
-  await page.click('[data-modulemenu-identifier="web_layout"]');
-
-  // Select the root page in the page tree
-  await page.waitForSelector('#typo3-pagetree-treeContainer .node-contentlabel', { timeout: 30000 });
-  await page.locator('#typo3-pagetree-treeContainer .node-contentlabel', { hasText: 'Main' }).first().click();
+  // Open the Page module for the root page. A deep link without token renders the backend frame;
+  // clicking the module menu right after login can open the module standalone instead.
+  await page.goto('/typo3/module/web/layout?id=1');
 
   // The module content lives in the list_frame iframe
   const contentFrame = page.frameLocator('[name="list_frame"]');
@@ -65,7 +62,22 @@ test.describe('Formcycle content element', () => {
     await expect(contentFrame.getByText('Configuration error')).toHaveCount(0);
 
     // The available forms (loaded via AJAX from the formcycle server) must appear.
-    // The remote call can be slow, so allow a generous timeout.
-    await expect(contentFrame.locator('#xm-available-forms-wrapper')).toBeVisible({ timeout: 120000 });
+    await expect(contentFrame.locator('#xm-available-forms-wrapper')).toBeVisible();
+  });
+
+  test('reloads the available forms', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+
+    const { wizard, contentFrame } = await openContentWizard(page);
+    await wizard.locator('button[data-identifier="forms_formcycle"]').click();
+    await contentFrame.getByText('Formcycle', { exact: true }).first().click();
+    await expect(contentFrame.locator('#xm-available-forms-wrapper')).toBeVisible();
+
+    await contentFrame.locator('#xm-reload-available-forms').click();
+
+    await expect(contentFrame.locator('#xm-available-forms-wrapper .card')).toHaveCount(3);
+    await expect(contentFrame.locator('#xm-available-forms-wrapper')).toBeVisible();
+    expect(errors).toEqual([]);
   });
 });

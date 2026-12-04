@@ -5,6 +5,7 @@ namespace Xima\XmFormcycle\Service;
 use Doctrine\DBAL\ParameterType;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\StringUtility;
@@ -33,7 +34,7 @@ final readonly class FormImportService
         return $returnInfo;
     }
 
-    public function importForSite(\TYPO3\CMS\Core\Site\Entity\Site $site): array
+    public function importForSite(Site $site): array
     {
         $importInfo = [
             'success' => true,

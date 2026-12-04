@@ -4,45 +4,54 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\PostRector\Rector\NameImportingPostRector;
-use Rector\ValueObject\PhpVersion;
-use Ssch\TYPO3Rector\CodeQuality\General\ConvertImplicitVariablesToExplicitGlobalsRector;
+use Rector\Set\ValueObject\SetList;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 use Ssch\TYPO3Rector\CodeQuality\General\ExtEmConfRector;
+use Ssch\TYPO3Rector\CodeQuality\General\GeneralUtilityMakeInstanceToConstructorPropertyRector;
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
 use Ssch\TYPO3Rector\Set\Typo3LevelSetList;
+use Ssch\TYPO3Rector\Set\Typo3SetList;
+use Ssch\TYPO3Rector\TYPO312\v3\UseSelectItemInsteadOfArrayRector;
 
+// The PHP and TYPO3 sets target the lowest versions composer.json supports,
+// so Rector never introduces code that breaks them.
 return RectorConfig::configure()
-    ->withConfiguredRule(ExtEmConfRector::class, [
-        ExtEmConfRector::ADDITIONAL_VALUES_TO_BE_REMOVED => [],
-    ])
     ->withPaths([
-        __DIR__ . '/ext_emconf.php',
-        __DIR__ . '/ext_localconf.php',
         __DIR__ . '/Classes',
         __DIR__ . '/Configuration',
+        __DIR__ . '/Tests',
+        __DIR__ . '/ext_emconf.php',
+        __DIR__ . '/ext_localconf.php',
     ])
-    ->withPhpSets(
-        true
-    )
+    ->withPhpSets()
     ->withSets([
-        Typo3LevelSetList::UP_TO_TYPO3_12,
+        SetList::CODE_QUALITY,
+        Typo3SetList::CODE_QUALITY,
+        Typo3SetList::GENERAL,
+        Typo3LevelSetList::UP_TO_TYPO3_13,
     ])
-    // To have a better analysis from PHPStan, we teach it here some more things
-    ->withPHPStanConfigs([
-        Typo3Option::PHPSTAN_FOR_RECTOR_PATH,
-    ])
-    ->withPhpVersion(PhpVersion::PHP_82)
+    ->withPHPStanConfigs([Typo3Option::PHPSTAN_FOR_RECTOR_PATH])
+    ->withImportNames(true, true, false, true)
     ->withRules([
-        ConvertImplicitVariablesToExplicitGlobalsRector::class,
+        AddVoidReturnTypeWhereNoReturnRector::class,
     ])
-    // If you use importNames(), you should consider excluding some TYPO3 files.
+    ->withConfiguredRule(ExtEmConfRector::class, [
+        ExtEmConfRector::PHP_VERSION_CONSTRAINT => '8.2.0-8.4.99',
+        ExtEmConfRector::TYPO3_VERSION_CONSTRAINT => '13.4.0-13.4.99',
+        ExtEmConfRector::ADDITIONAL_VALUES_TO_BE_REMOVED => [],
+    ])
     ->withSkip([
-        // @see https://github.com/sabbelasichon/typo3-rector/issues/2536
-        __DIR__ . '/**/Configuration/ExtensionBuilder/*',
         NameImportingPostRector::class => [
-            'ext_localconf.php',
-            'ext_tables.php',
             'ClassAliasMap.php',
-            __DIR__ . '/**/Configuration/*.php',
-            __DIR__ . '/**/Configuration/**/*.php',
         ],
+        // TER does not support strict type declaration in ext_emconf.php files
+        SafeDeclareStrictTypesRector::class => [
+            '*/ext_emconf.php',
+            // Strict types change runtime behaviour, so they wait for the next major version
+            __DIR__ . '/Classes',
+        ],
+        UseSelectItemInsteadOfArrayRector::class,
+        // Constructor injection changes public constructors, so it waits for the next major version
+        GeneralUtilityMakeInstanceToConstructorPropertyRector::class,
     ]);
