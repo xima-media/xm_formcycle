@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-return [
+use TYPO3\CMS\Core\Information\Typo3Version;
+
+$tca = [
     'ctrl' => [
         'title' => 'LLL:EXT:xm_formcycle/Resources/Private/Language/locallang_db.xlf:tx_xmformcycle_domain_model_form',
         'label' => 'title',
@@ -10,7 +12,6 @@ return [
         'crdate' => 'crdate',
         'default_sortby' => 'id',
         'iconfile' => 'EXT:xm_formcycle/Resources/Public/Icons/Form.svg',
-        'searchFields' => 'title',
         'security' => [
             'ignorePageTypeRestriction' => true,
             'ignoreRootLevelRestriction' => true,
@@ -44,6 +45,7 @@ return [
         'client_name' => [
             'label' => 'LLL:EXT:xm_formcycle/Resources/Private/Language/locallang_db.xlf:tx_xmformcycle_domain_model_form.client_name',
             'config' => [
+                'searchable' => false,
                 'type' => 'input',
                 'size' => 40,
                 'max' => 255,
@@ -65,6 +67,7 @@ return [
         'thumbnail' => [
             'label' => 'LLL:EXT:xm_formcycle/Resources/Private/Language/locallang_db.xlf:tx_xmformcycle_domain_model_form.thumbnail',
             'config' => [
+                'searchable' => false,
                 'type' => 'text',
                 'cols' => 20,
                 'rows' => 1,
@@ -73,6 +76,7 @@ return [
         'url' => [
             'label' => 'LLL:EXT:xm_formcycle/Resources/Private/Language/locallang_db.xlf:tx_xmformcycle_domain_model_form.url',
             'config' => [
+                'searchable' => false,
                 'type' => 'input',
                 'size' => 40,
                 'max' => 255,
@@ -82,6 +86,7 @@ return [
         'change_date' => [
             'label' => 'LLL:EXT:xm_formcycle/Resources/Private/Language/locallang_db.xlf:tx_xmformcycle_domain_model_form.change_date',
             'config' => [
+                'searchable' => false,
                 'type' => 'input',
                 'size' => 40,
                 'max' => 255,
@@ -91,6 +96,7 @@ return [
         'fc_date' => [
             'label' => 'LLL:EXT:xm_formcycle/Resources/Private/Language/locallang_db.xlf:tx_xmformcycle_domain_model_form.fc_date',
             'config' => [
+                'searchable' => false,
                 'type' => 'input',
                 'size' => 40,
                 'max' => 255,
@@ -111,3 +117,10 @@ return [
         ],
     ],
 ];
+
+// TYPO3 13 searches only ctrl.searchFields, TYPO3 14 every text column without 'searchable' => false
+if ((new Typo3Version())->getMajorVersion() < 14) {
+    $tca['ctrl']['searchFields'] = 'title';
+}
+
+return $tca;
