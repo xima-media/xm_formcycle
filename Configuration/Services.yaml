@@ -25,6 +25,7 @@ services:
 
   Xima\XmFormcycle\Form\Element\FormcycleSelection:
     public: true
+    shared: false
 
   Xima\XmFormcycle\DataProcessing\AjaxProcessor:
     public: true

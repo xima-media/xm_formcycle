@@ -15,8 +15,9 @@ use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 class FormcycleSelection extends AbstractFormElement
 {
     public function __construct(
-        protected ViewFactoryInterface $viewFactory,
-    ) {}
+        private readonly ViewFactoryInterface $viewFactory,
+    ) {
+    }
 
     public function render(): array
     {

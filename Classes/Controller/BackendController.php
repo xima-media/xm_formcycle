@@ -5,7 +5,6 @@ namespace Xima\XmFormcycle\Controller;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
 use Xima\XmFormcycle\Form\Element\FormcycleSelection;
@@ -16,7 +15,7 @@ final readonly class BackendController
     public function __construct(
         private ResponseFactoryInterface $responseFactory,
         private FormcycleServiceFactory $formcycleServiceFactory,
-        protected ViewFactoryInterface $viewFactory
+        private ViewFactoryInterface $viewFactory
     ) {
     }
 
