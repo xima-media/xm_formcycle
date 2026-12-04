@@ -19,7 +19,7 @@ trait FormcycleMockTrait
     {
         $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler']['formcycleMock'] = static fn (): callable => static function (RequestInterface $request): PromiseInterface {
             parse_str($request->getUri()->getQuery(), $query);
-            $response = FormcycleMock::respond($request->getUri()->getPath(), $query);
+            $response = FormcycleMock::respond((string)$request->getUri()->withQuery(''), $query);
 
             return Create::promiseFor(new Response($response['status'], ['Content-Type' => $response['contentType']], $response['body']));
         };
