@@ -8,7 +8,6 @@ use TYPO3\CMS\Frontend\ContentObject\DataProcessorInterface;
 use Xima\XmFormcycle\Dto\ElementSettings;
 use Xima\XmFormcycle\Dto\IntegrationMode;
 use Xima\XmFormcycle\Error\FormcycleConfigurationException;
-use Xima\XmFormcycle\Error\FormcycleConnectionException;
 use Xima\XmFormcycle\Service\FormcycleService;
 use Xima\XmFormcycle\Service\FormcycleServiceFactory;
 
@@ -43,8 +42,6 @@ abstract class AbstractProcessor implements DataProcessorInterface
             $this->formcycleService = $this->formcycleServiceFactory->createFromPageUid($cObj->data['pid']);
         } catch (FormcycleConfigurationException $e) {
             return $this->withError($processedData, 'configuration', (int)$e->getCode());
-        } catch (FormcycleConnectionException $e) {
-            return $this->withError($processedData, 'connection', (int)$e->getCode());
         } catch (\Exception $e) {
             return $this->withError($processedData, 'unknown', (int)$e->getCode());
         }
