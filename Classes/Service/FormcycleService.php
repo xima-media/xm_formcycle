@@ -33,6 +33,8 @@ final readonly class FormcycleService
 
     private int $localStoragePid;
 
+    private string $cacheIdentifier;
+
     /**
      * @throws FormcycleConfigurationException
      */
@@ -45,6 +47,7 @@ final readonly class FormcycleService
         $this->url = rtrim((string)$site->getSettings()->get('formcycle.url'), '/');
         $this->clientId = (string)$site->getSettings()->get('formcycle.clientId');
         $this->localStoragePid = (int)$site->getSettings()->get('formcycle.storagePid');
+        $this->cacheIdentifier = 'availableForms_' . sha1($this->url . '|' . $this->clientId);
         $this->defaultIntegrationMode = IntegrationMode::fromSiteSettings($site->getSettings()->get('formcycle.defaultIntegrationMode'));
 
         if (!$this->url || !GeneralUtility::isValidUrl($this->url)) {
@@ -58,12 +61,12 @@ final readonly class FormcycleService
 
     public function hasAvailableFormsCached(): bool
     {
-        return $this->localStoragePid !== 0 || $this->cache->has('availableForms');
+        return $this->localStoragePid !== 0 || $this->cache->has($this->cacheIdentifier);
     }
 
     public function resetAvailableFormsCache(): void
     {
-        $this->cache->remove('availableForms');
+        $this->cache->remove($this->cacheIdentifier);
     }
 
     /**
@@ -92,10 +95,10 @@ final readonly class FormcycleService
             return array_map(Form::fromArray(...), $this->loadAvailableFormsFromDatabase());
         }
 
-        $forms = $this->cache->get('availableForms');
+        $forms = $this->cache->get($this->cacheIdentifier);
         if (!is_array($forms)) {
             $forms = $this->loadFormListFromRemoteServer();
-            $this->cache->set('availableForms', $forms);
+            $this->cache->set($this->cacheIdentifier, $forms);
         }
 
         return array_map(Form::fromArray(...), $forms);
