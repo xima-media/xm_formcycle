@@ -5,7 +5,6 @@ namespace Xima\XmFormcycle\Dto;
 enum IntegrationMode: string
 {
     case Integrated = 'integrated';
-    case Ajax = 'AJAX';
     case Iframe = 'iFrame';
     case AjaxTypo3 = 'AJAX (TYPO3)';
     case AjaxFormcycle = 'AJAX (FORMCYCLE)';
@@ -42,13 +41,5 @@ enum IntegrationMode: string
             'ajax_formcycle' => self::AjaxFormcycle,
             default => self::Integrated,
         };
-    }
-
-    public function forDataProcessing(): self
-    {
-        if ($this === self::AjaxTypo3 || $this === self::AjaxFormcycle) {
-            return self::Ajax;
-        }
-        return $this;
     }
 }

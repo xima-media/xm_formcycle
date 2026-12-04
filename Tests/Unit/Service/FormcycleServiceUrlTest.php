@@ -44,7 +44,7 @@ class FormcycleServiceUrlTest extends UnitTestCase
         $settings = new ElementSettings();
         $settings->formId = '42';
         $settings->additionalParameters = $additionalParameters;
-        $settings->integrationMode = IntegrationMode::Ajax;
+        $settings->integrationMode = IntegrationMode::AjaxFormcycle;
         $settings->language = 'de';
         return $settings;
     }
@@ -88,7 +88,7 @@ class FormcycleServiceUrlTest extends UnitTestCase
         foreach (['../plugin', '42?foo=bar', 'abc', ''] as $formId) {
             yield 'iframe, ' . $formId => ['getIframeUrl', IntegrationMode::Iframe, $formId];
             yield 'integrated, ' . $formId => ['getIntegratedFormUrl', IntegrationMode::Integrated, $formId];
-            yield 'ajax, ' . $formId => ['getAjaxUrl', IntegrationMode::Ajax, $formId];
+            yield 'ajax, ' . $formId => ['getAjaxUrl', IntegrationMode::AjaxFormcycle, $formId];
             yield 'ajax TYPO3, ' . $formId => ['getAjaxUrl', IntegrationMode::AjaxTypo3, $formId];
         }
     }
