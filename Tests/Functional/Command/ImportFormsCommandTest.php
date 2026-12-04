@@ -63,7 +63,7 @@ final class ImportFormsCommandTest extends FunctionalTestCase
     public function testImportKeepsValuesTheServerDoesNotSend(): void
     {
         Bootstrap::initializeBackendUser(CommandLineUserAuthentication::class);
-        $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler']['formcycleMock'] = static fn() => static fn() => Create::promiseFor(new Response(200, [], '[{"id": 101, "title": "Contact"}]'));
+        $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler']['formcycleMock'] = static fn () => static fn () => Create::promiseFor(new Response(200, [], '[{"id": 101, "title": "Contact"}]'));
 
         $commandTester = new CommandTester($this->get(CommandRegistry::class)->get('formcycle:import-forms'));
         $commandTester->execute([]);
