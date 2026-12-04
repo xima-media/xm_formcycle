@@ -9,6 +9,7 @@ use Ssch\TYPO3Rector\CodeQuality\General\ConvertImplicitVariablesToExplicitGloba
 use Ssch\TYPO3Rector\CodeQuality\General\ExtEmConfRector;
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
 use Ssch\TYPO3Rector\Set\Typo3LevelSetList;
+use Ssch\TYPO3Rector\TYPO312\v3\UseSelectItemInsteadOfArrayRector;
 
 return RectorConfig::configure()
     ->withConfiguredRule(ExtEmConfRector::class, [
@@ -38,6 +39,7 @@ return RectorConfig::configure()
     ->withSkip([
         // @see https://github.com/sabbelasichon/typo3-rector/issues/2536
         __DIR__ . '/**/Configuration/ExtensionBuilder/*',
+        UseSelectItemInsteadOfArrayRector::class,
         NameImportingPostRector::class => [
             'ext_localconf.php',
             'ext_tables.php',
