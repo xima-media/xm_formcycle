@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-## [11.0.0] - unreleased
+## [11.0.0] - 2026-12-05
 
 TYPO3 13.4 and 14.3. Breaking release: read [Upgrade from 10.x](README.md#upgrade-from-10x) before updating, then
 run the database compare and flush all caches.
