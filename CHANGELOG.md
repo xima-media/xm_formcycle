@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- The links to the success and error page follow the language of the page. Before, the locale string was passed to the router, which resolved it to the default language. A language that is not enabled on the site of the element, or a target page that is not available in it, is linked in the default language
+
 ## [11.0.0] - 2026-12-05
 
 TYPO3 13.4 and 14.3. Breaking release: read [Upgrade from 10.x](README.md#upgrade-from-10x) before updating, then
