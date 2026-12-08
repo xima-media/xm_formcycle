@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [11.0.1] - 2026-12-08
+
 ### Fixed
 
 - The links to the success and error page follow the language of the page. Before, the locale string was passed to the router, which resolved it to the default language. A language that is not enabled on the site of the element, or a target page that is not available in it, is linked in the default language
@@ -185,7 +187,8 @@ No breaking changes: TypoScript paths, template variables of the single form mod
 
 Older releases are listed on the [GitHub releases page](https://github.com/xima-media/xm_formcycle/releases) and in the [tags](https://github.com/xima-media/xm_formcycle/tags).
 
-[Unreleased]: https://github.com/xima-media/xm_formcycle/compare/11.0.0...HEAD
+[Unreleased]: https://github.com/xima-media/xm_formcycle/compare/11.0.1...HEAD
+[11.0.1]: https://github.com/xima-media/xm_formcycle/compare/11.0.0...11.0.1
 [11.0.0]: https://github.com/xima-media/xm_formcycle/compare/10.1.1...11.0.0
 [10.1.1]: https://github.com/xima-media/xm_formcycle/compare/10.1.0...10.1.1
 [10.1.0]: https://github.com/xima-media/xm_formcycle/compare/10.0.3...10.1.0
