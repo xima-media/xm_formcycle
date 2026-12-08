@@ -26,6 +26,9 @@ final class ElementSettings
 
     public string $language = '';
 
+    // the router takes the language as ID, a locale string would resolve to the default language
+    public int $languageId = 0;
+
     public static function isValidFormId(string $formId): bool
     {
         return MathUtility::canBeInterpretedAsInteger($formId) && (int)$formId > 0;
@@ -40,6 +43,7 @@ final class ElementSettings
         $language = $cObj->getRequest()->getAttribute('language');
         if ($language instanceof SiteLanguage) {
             $settings->language = (string)$language->getLocale();
+            $settings->languageId = $language->getLanguageId();
         }
 
         $settings->successPid = (int)($cObj->data['tx_xmformcycle_redirect_success'] ?? 0);
